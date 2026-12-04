@@ -1,15 +1,16 @@
 ---
-title: "Custom Prograde Studio Microphone"
-description: "A custom USB microphone built around an 16mm Large Diaphragm."
+title: "Prograde Microphone"
+github: "https://github.com/arkaprava-droid/custom-prograde-mic"
+description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "4h 42m"
+total_time: "7h 42m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
-<!-- fabricate:entry 4493 -->
 
-## Journal Entry: PCB Dimension Planning
+# Journal Entry: PCB Dimension Planning
 
+**Time Spent:** 0.6 hours (2:15 PM – 2:48 PM)
 
 ## Overview
 During this session, I focused on mapping out the maximum allowable dimensions for the printed circuit board (PCB) to ensure a proper fit inside the target enclosure, and compared those maximum limits against my current pcb.
@@ -20,10 +21,9 @@ During this session, I focused on mapping out the maximum allowable dimensions f
 
 ![](https://fabricate.hackclub-assets.com/58dce6bcb05b9e30e84de949f5e0a6627ceb0051ef874dacbb149ee6d0b51397/image-jpeg/WhatsApp%20Image%202026-12-03%20at%202.59.55%20PM.jpeg)
 
-**Time spent: 36m**
+**Total time spent: 36m**
 
-# December 3, 2026 (entry 2): Component Selection
-<!-- fabricate:entry 4512 -->
+# December 3, 2026: Component Selection
 
 **Session Date:** December 3, 2026
 **Time Log:** 2:48 PM – 4:15 PM  
@@ -54,12 +54,12 @@ After reviewing single-chip options and my existing hardware setup, I decided to
 
 ![](https://fabricate.hackclub-assets.com/66c2d3316d90a753f400de2544f288d48c63d02b5ad1ec6ccb52e0f1f04c5326/image-jpeg/WhatsApp%20Image%202026-12-03%20at%202.59.53%20PM.jpeg)
 
-**Time spent: 1h 30m**
+**Total time spent: 1h 30m**
 
 # December 4, 2026: Designing the USB Power & Analog Regulation Stage
-<!-- fabricate:entry 4634 -->
 
 **Date:** December 4, 2026  
+**Time Spent:** ~2.5 hours.
 **Focus:** Footprint Setup, and Schematic Design (USB Power, ESD Protection, & 3.3V LDO)
 
 ---
@@ -103,4 +103,55 @@ Raw USB `VBUS` carries high-frequency noise from the host computer. To keep that
 
 ---
 
-**Time spent: 2h 36m**
+**Total time spent: 2h 36m**
+
+# December 5, 2026: STM32F401RBT6 and Audio Bridge
+
+**Date:** December 5, 2026
+
+**Time Spent:** 3 hours (12:00 AM – 3:00 AM)
+
+**Focus:** Microcontroller Selection, Datasheet Verification, Split Power Domains, USB/SWD Routing, & High-Speed Clocking (`U1`)
+
+---
+
+### Overview
+
+After finishing the analog power stage earlier, I spent a late-night session designing the **Microcontroller & USB Interface** (`U1`). Since my project uses a modular two-chip architecture to keep noisy digital logic isolated from the sensitive audio converter, the STM32's job is to receive 24-bit digital audio over I²S from the `PCM1808` ADC and stream it to the host computer via USB Audio Class (UAC). Reading through the `STM32F401RBT6` and `USBLC6-2SC6` datasheets closely during this session saved me from several critical hardware bugs before moving to PCB layout.
+
+### 1. Choosing the `STM32F401RBT6` (`LQFP-64`)
+
+Initially, I looked at the `UFQFPN-48` (`STM32F401CRUx`) package, but after comparing package drawings in the datasheet, I switched to the **`STM32F401RBTx` in an `LQFP-64` package** before wiring the schematic:
+
+* **Hand-Solderability & Probing:** Unlike the leadless QFN package—which hides pads underneath and requires hot air or a reflow oven—the `LQFP-64` has exposed gull-wing leads around all four sides. This makes it much easier to hand-solder, inspect visually, and probe with a multimeter during bring-up.
+
+* **Headroom for Expansion:** Both variants share the same 84 MHz ARM Cortex-M4 core, native USB 2.0 peripheral, and I²S interfaces, but the `LQFP-64` gives me 50 GPIOs instead of 36 so I can easily add a hardware mute button or status LEDs later (*no plans tho*).
+
+### 2. Isolating `3.3V_DIGITAL` from `3.3V_ANALOG`
+
+One of the most important architectural decisions tonight was splitting my 3.3V supply into two domains so the microcontroller's 84 MHz switching transients don't bleed into my microphone recordings:
+
+* **Catching the `VCAP1` Capacitor Mistake via Datasheet:** While reviewing the `STM32F401RBT6` electrical characteristics datasheet, I double-checked the internal core voltage regulator requirements on Pin 30 (`VCAP1`). I had initially placed a `100 nF` capacitor (`C13`) there, which the datasheet warns will cause erratic core resets and instability. I swapped `C13` to the required **`4.7 µF` low-ESR ceramic capacitor** to `GND`.
+
+### 3. Verifying Datasheets & Solving Schematic Routing Issues
+
+Reading the actual pinout diagrams and internal block schematics helped me catch and resolve several wiring issues again:
+
+* **Fixing Misplaced Pin Labels & Floating Wires:** During a careful pin-by-pin audit against the `LQFP-64` pinout table, I caught that `PA11`/`PA12` and `SWDIO`/`SWCLK` had initially been placed on the wrong GPIO pins (`PC10`/`PC11` and `PC13`/`PC14`). I corrected the mappings to **Pin 44 (`PA11`)**, **Pin 45 (`PA12`)**, **Pin 46 (`PA13` / `SWDIO`)**, and **Pin 49 (`PA14` / `SWCLK`)**.
+
+* **Simplified Programming & Reset (`J2`):** Instead of adding physical `BOOT0` buttons that take up PCB space inside a microphone body, I pulled `BOOT0` (Pin 60) permanently low through a `10 kΩ` resistor (`R1`) and wired a 5-pin `SWD` header (`J2` — `3.3V_DIGITAL`, `SWDIO`, `SWCLK`, `GND`, and `NRST` with a `100 nF` filter cap `C14`). This allows direct flashing and live debugging via ST-Link V2.
+
+### 4. Adding the 12 MHz High-Speed External Crystal (`Y1`)
+
+Checking the USB peripheral clock requirements in the datasheet showed that USB 2.0 Full-Speed requires tight ±0.25 clock accuracy, whereas the STM32's internal 16 MHz RC oscillator drifts too much over temperature—which would cause dropped audio packets or USB enumeration failures.
+
+* **Crystal & Load Capacitor Calculation:** I added a **12 MHz quartz crystal (`Y1`)** across `PH0` (`OSC_IN`, Pin 5) and `PH1` (`OSC_OUT`, Pin 6).I selected two **`12 pF` load capacitors (`C15`, `C16`)**.
+
+* **Audio Clock Synergy:** Beyond keeping USB packets drop-free, a 12 MHz crystal allows the STM32's internal audio PLL to synthesize a clean, low-jitter `12.288 MHz` Master Clock (`MCK`) for the `PCM1808` ADC in the next stage.
+
+---
+
+![](https://fabricate.hackclub-assets.com/734fa024d52a9c64962944cbf142fbd6e29fc7b0fdceed33a3489140fa505f08/image-png/Screenshot%20%283791%29.png)
+![](https://fabricate.hackclub-assets.com/ae96d8a611c94e5a677a96aa3fd95cc3a4eda1216986bdd28149d65ff6ce69c4/image-png/Screenshot%20%283792%29.png)
+
+**Time spent: 3h**
