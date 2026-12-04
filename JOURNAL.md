@@ -3,7 +3,7 @@ title: "Custom USB Studio Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "2h 6m"
+total_time: "4h 42m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -56,3 +56,53 @@ After reviewing single-chip options and my existing hardware setup, I decided to
 ![](https://fabricate.hackclub-assets.com/66c2d3316d90a753f400de2544f288d48c63d02b5ad1ec6ccb52e0f1f04c5326/image-jpeg/WhatsApp%20Image%202026-12-03%20at%202.59.53%20PM.jpeg)
 
 **Total time spent: 1h 30m**
+
+# December 4, 2026: Designing the USB Power & Analog Regulation Stage
+<!-- fabricate:entry 4634 -->
+
+## Journal Entry: Designing the Clean Analog Power Stage
+**Date:** December 4, 2026  
+**Focus:** Footprint Setup, and Schematic Design (USB Power, ESD Protection, & 3.3V LDO)
+
+---
+
+### Overview
+Today I started building the schematic for my project. Because audio circuits are notoriously sensitive to power supply ripple and high-frequency digital noise from USB hosts, I decided to work on the **Power Section** first. My goal was to take raw 5V USB power, protect the board from static discharge, filter out switching noise, and step it down to a clean `3.3V_ANALOG` rail.
+
+---
+
+### 1. Part Selection & Hand-Solderability Setup
+Before wiring anything up, I spent time selecting footprints and symbols that balance audio performance with **hand-solderability**. Since I will be assembling this board myself, I deliberately avoided leadless QFN chips:
+* **ICs (`STM32F401` , `OPA1652` & `PCM1808`):** While looking up MCUs ,op-amps and ADCs, I verified package variants to make sure I chose parts with exposed gull-wing pin from verified distributors.
+
+---
+
+### 2. USB Input & ESD Protection (`J1` & `U5`)
+I started the circuit with a 4-pin USB-B interface (`J1`) feeding directly into a **USBLC6-2SC6** (`U5`) ESD protection array.
+
+* **Why ESD First?** I placed `U5` immediately after the USB connector—*before* any bulk capacitors—so that high-voltage static spikes from plugging in a cable get clamped straight to `GND` rather than degrading my ceramic capacitors or damaging downstream audio chips.
+* **Debugging & Catching Mistakes:** While wiring the pass-through data lines on `U5`, I initially mislabeled **Pin 6** as `D+`. Checking the internal schematic symbol saved me from a major headache: Pins 1 & 6 are internally shorted for `D-`, and Pins 3 & 4 are shorted for `D+`. I corrected Pin 6 to `D-` so the differential pairs wouldn't short together.
+* **Bulk Decoupling (`C1`):** Right after Pin 5 (`VBUS`) of the ESD chip, I placed a **10µF non-polarized ceramic capacitor** (`C1`) to smooth out voltage dips during hot-plugging. I opted for an X5R/X7R ceramic rated for 16V/25V to avoid DC bias derating and eliminate reverse-polarity mistakes during assembly.
+
+---
+
+### 3. Power Rail Isolation & Voltage Regulation (`FB1` & `U4`)
+Raw USB `VBUS` carries high-frequency noise from the host computer. To keep that noise out of the microphone's analog stage:
+1. **Ferrite Bead Filtering (`FB1`):** I placed a **`600Ω @ 100MHz` ferrite bead** in series after `C1` to split raw `VBUS` into a dedicated **`A_VBUS`** (Analog VBUS) net.
+2. **3.3V LDO Regulator (`AP2112K-3.3`):** I fed `A_VBUS` into an **AP2112K-3.3** (`U4`). I chose this regulator because of its low dropout voltage, high ripple rejection, and easy-to-solder `0.95 mm` pin pitch.
+3. **Stability & Output Filtering:** I tied `EN` (Pin 3) directly to `VIN` (Pin 1) so the rail powers up automatically on USB connection, added a **1µF input capacitor (`C2`)** right at `VIN`, and placed a **10µF output capacitor (`C3`)** on Pin 5 (`VOUT`) to establish a rock-solid **`3.3V_ANALOG`** rail.
+
+---
+
+### Datasheets
+- https://www.diodes.com/assets/Datasheets/AP2112.pdf
+- https://media.digikey.com/pdf/Data%20Sheets/UTD%20Semi%20PDFs/USBLC6-2SC6.pdf
+
+---
+
+### Current Schematic Status
+![](https://fabricate.hackclub-assets.com/895ced0bf572859b2f97871450783192b1a8c0c843a4971e3657f5248b144522/image-png/Screenshot%20%283786%29.png)
+
+---
+
+**Total time spent: 2h 36m**
