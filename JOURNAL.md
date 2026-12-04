@@ -21,7 +21,7 @@ During this session, I focused on mapping out the maximum allowable dimensions f
 
 ![](https://fabricate.hackclub-assets.com/58dce6bcb05b9e30e84de949f5e0a6627ceb0051ef874dacbb149ee6d0b51397/image-jpeg/WhatsApp%20Image%202026-12-03%20at%202.59.55%20PM.jpeg)
 
-**Total time spent: 36m**
+**Time spent: 36m**
 
 # December 3, 2026 (entry 2): Component Selection
 <!-- fabricate:entry 4512 -->
@@ -55,7 +55,7 @@ After reviewing single-chip options and my existing hardware setup, I decided to
 
 ![](https://fabricate.hackclub-assets.com/66c2d3316d90a753f400de2544f288d48c63d02b5ad1ec6ccb52e0f1f04c5326/image-jpeg/WhatsApp%20Image%202026-12-03%20at%202.59.53%20PM.jpeg)
 
-**Total time spent: 1h 30m**
+**Time spent: 1h 30m**
 
 # December 4, 2026: Designing the USB Power & Analog Regulation Stage
 <!-- fabricate:entry 4634 -->
@@ -105,4 +105,4 @@ Raw USB `VBUS` carries high-frequency noise from the host computer. To keep that
 
 ---
 
-**Total time spent: 2h 36m**
+**Time spent: 2h 36m**
