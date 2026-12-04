@@ -60,7 +60,6 @@ After reviewing single-chip options and my existing hardware setup, I decided to
 # December 4, 2026: Designing the USB Power & Analog Regulation Stage
 <!-- fabricate:entry 4634 -->
 
-## Journal Entry: Designing the Clean Analog Power Stage
 **Date:** December 4, 2026  
 **Focus:** Footprint Setup, and Schematic Design (USB Power, ESD Protection, & 3.3V LDO)
 
