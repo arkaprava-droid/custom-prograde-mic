@@ -3,7 +3,7 @@ title: "Prograde Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "7h 42m"
+total_time: "10h 12m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -154,4 +154,52 @@ Checking the USB peripheral clock requirements in the datasheet showed that USB 
 ![](https://fabricate.hackclub-assets.com/734fa024d52a9c64962944cbf142fbd6e29fc7b0fdceed33a3489140fa505f08/image-png/Screenshot%20%283791%29.png)
 ![](https://fabricate.hackclub-assets.com/ae96d8a611c94e5a677a96aa3fd95cc3a4eda1216986bdd28149d65ff6ce69c4/image-png/Screenshot%20%283792%29.png)
 
-**Time spent: 3h**
+**Total time spent: 3h**
+
+# December 5, 2026: Integrating the PCM1808 Audio ADC with STM32
+
+**Date:** December 5, 2026 
+
+**Time spent:** ~2.5 hours.
+
+---
+
+### Overview
+
+Today's focus was figuring out the digital audio routing between my analog to digital converter, the `PCM1808PWR`, and my `STM32F401RBT6` microcontroller. I spent a couple of hours diving into the TI PCM1808 EVM schematic and the STM32 datasheets to get the hardware configuration right before working on the schematic.
+
+### Figuring out the I²S Interface
+
+The PCM1808 outputs digital audio via I²S, which requires four main data and clock lines: `SCKI` (System Clock), `LRCK` (Word Select), `BCK` (Bit Clock), and `DOUT` (Data Out). I needed to map these to the STM32.
+
+I looked into the STM32's I²S capabilities and found it has two main interfaces available: I2S2 and I2S3\. After comparing them, I realized they are functionally identical for standard audio processing—the only real differences are a negligible variance in power consumption (1.90 µA/MHz vs 1.67 µA/MHz) and their pin mappings (Alternate Function 5 vs Alternate Function 6). I decided I can safely just use whichever one makes the PCB routing cleaner.
+
+### Master vs. Slave Mode: Who drives the clocks?
+
+The biggest architectural decision was figuring out the clocking scheme. Should the ADC or the Microcontroller be the I²S Master?
+
+I decided to configure the **STM32 as the Master** and the **PCM1808 as the Slave**.
+
+* **Why?** The STM32F401RBT6 has a dedicated internal audio PLL (`PLLI2S`) specifically designed to generate precise audio frequencies. By setting the STM32 as the master, it can generate the Master Clock (`MCK`), Word Select, and Bit Clock all in perfect synchronization and feed them directly into the `PCM1808`.
+* If I had made the PCM1808 the master, I would have had to add an external crystal oscillator circuit to the board just to provide its system clock. Using the STM32 as the master saves board space, reduces BOM cost, and prevents audio dropouts caused by clock jitter.
+
+### Hardwiring the Hardware Modes
+
+To configure the `PCM1808` to act as a Slave and output standard 24-bit I²S audio, its configuration pins—**`MD0`, `MD1`, and `FMT`**—all need to be driven LOW.
+
+I debated whether to connect these to the STM32's GPIO pins so I could control them via software, or just hardwire them. I ended up looking at the official TI PCM1808 EVM (Evaluation Module) schematic and decided to hardwire them to Ground using **10kΩ pull-down resistors**.
+
+* **Why?** Because my microphone project has a fixed configuration—it will only ever need to operate in Slave mode using the standard 24-bit I²S format. Software flexibility isn't needed here. By hardwiring these pins to ground with 10k resistors, I provide a stable hardware state immune to noise, and more importantly, I free up three GPIO pins on the STM32 that I can now use for user-interface stuff like LEDs or buttons.
+
+### Datasheets
+
+- https://www.ti.com/lit/ug/sbau349/sbau349.pdf
+- https://www.st.com/en/microcontrollers-microprocessors/stm32f401rb.html
+- https://www.ti.com/lit/ds/symlink/pcm1808.pdf?ts=1796370716161&ref_url=https%253A%252F%252Fwww.ti.com%252Fproduct%252FPCM1808%252Fpart-details%252FPCM1808PWR
+
+
+---
+
+![](https://fabricate.hackclub-assets.com/86dd2e066a066c40ccdbcf4657263e05631c7ff0afd291e0d1f6ce056c9400b9/image-png/Screenshot%20%283793%29.png)
+
+**Total time spent: 2h 30m**
