@@ -158,7 +158,7 @@ Checking the USB peripheral clock requirements in the datasheet showed that USB 
 
 # December 5, 2026: Integrating the PCM1808 Audio ADC with STM32
 
-**Date:** December 5, 2026 
+**Date:** December 5, 2026 (entry 2)
 
 **Time spent:** ~2.5 hours.
 
