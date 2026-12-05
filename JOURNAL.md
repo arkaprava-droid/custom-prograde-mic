@@ -3,7 +3,7 @@ title: "Prograde Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "10h 12m"
+total_time: "13h 12m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -203,3 +203,66 @@ I debated whether to connect these to the STM32's GPIO pins so I could control t
 ![](https://fabricate.hackclub-assets.com/86dd2e066a066c40ccdbcf4657263e05631c7ff0afd291e0d1f6ce056c9400b9/image-png/Screenshot%20%283793%29.png)
 
 **Total time spent: 2h 30m**
+
+# December 5, 2026: Designing the OPA1652 Preamp Stage
+
+**Date:** December 5, 2026 (entry 3)
+
+**Time spent:** ~3 hours
+
+---
+
+### Overview
+
+This time I focused on designing the analog front-end and preamplifier stage around the **TI `OPA1652AIDGK`** dual operational amplifier. Since my 16 mm electret condenser capsule outputs a weak millivolt-level signal, I needed to design a clean, low-noise amplification and buffering circuit to bring it up to line level before feeding it into my `PCM1808` ADC.
+
+### Power Rail & Supply Voltage Adjustments
+
+While reviewing the `OPA1652AIDGK` datasheet during my first session, I caught a critical hardware constraint: the op-amp requires a minimum single-supply voltage of **4.5V** (operating from 4.5V to 36V).
+
+* **Why this mattered:** Initially, I considered powering the analog stage from my `3.3V_ANALOG` rail, which would have fallen below the chip's minimum operating threshold. Instead, I routed Pin 8 (`V+`) directly to my filtered **`A_VBUS` (5V)** rail—the same clean 5V supply feeding the `PCM1808`'s analog `VCC` pin—and tied Pin 4 (`V−`) to `GND`. This aligns my analog signal chain on a unified 5V supply and maximizes voltage headroom before clipping.
+
+### Biasing the Capsule & Creating a 2.5V Virtual Ground
+
+Because the circuit runs on a single-supply 5V rail with no negative voltage supply, an audio waveform centered at 0V would clip the negative half of the wave. To solve this, I built two separate biasing networks:
+
+1. **Capsule JFET Power (`V_MIC`):** My 16 mm capsule has a built-in JFET impedance converter that needs clean DC power. I filtered `A_VBUS` through a **1 kΩ resistor** and a **47 µF polarized electrolytic capacitor** to strip out high-frequency USB ripple, then fed the capsule's signal pin through a **2.2 kΩ bias resistor**.
+
+2. **Mid-Rail Virtual Ground (`2.5V_BIAS`):** To center the audio waveform safely inside the op-amp's 0V–5V range, I built a voltage divider using two **10 kΩ resistors** in series between `A_VBUS` and `GND` (bypassed with a **10 µF capacitor**). I initially wired them in parallel by mistake, which would have pulled the node straight to 5V, before correcting them into a proper series divider.
+
+* **Why not use the PCM1808's `VREF` pin?** Even though the `PCM1808` has a \~2.5V `VREF` pin, the datasheet notes it is an unbuffered internal reference meant strictly for decoupling capacitors. Loading it with external op-amp bias resistors would degrade the ADC's noise floor, so building an isolated divider keeps the converter clean.
+
+### Gain Configuration & Channel Termination
+
+In the evening session, I finalized the feedback network and unused channel routing:
+
+* **Setting \~21 dB of Gain:** I configured Channel A as a non-inverting amplifier using a **10 kΩ feedback resistor** (`OUTA` to `INA-`) and a **1 kΩ resistor** in series with a **22 µF polarized capacitor** to `GND`. Placing the capacitor in series blocks DC current so the op-amp maintains a unity gain ($1\times$) for DC—keeping the output centered at 2.5V—while amplifying AC audio signals by $1 + \frac{10\text{ k}\Omega}{1\text{ k}\Omega} = 11\times$ (\~21 dB).
+
+* **Terminating Unused Channel B:** Because this is a mono microphone, Channel B on the `OPA1652` was left unused. Rather than leaving its pins floating—which can cause parasitic oscillations, excess current draw, and noise injection—I wired it as a stable unity-gain buffer by tying `INB+` (Pin 5) to `2.5V_BIAS` and shorting `INB-` (Pin 6) directly to `OUTB` (Pin 7).
+
+---
+
+### Wrapping Up the Schematic
+
+With all blocks wired up, I organized the schematic layout from left to right and ran KiCad's **Electrical Rules Checker (ERC)** to catch any hidden connection mistakes before moving to PCB layout:
+
+* **Unused Pin Flags:** I placed `No Connect` flags on all unused `STM32F401RBT6` GPIO pins so ERC wouldn't flag them as unintentional floating inputs.
+
+* **Debugging `PWR_FLAG` & Power Conflicts:** Running ERC initially threw *"Input Power pin not driven by any Output Power pins"* errors on `VBUS`, `A_VBUS`, and `GND` (for `VSSA`), since KiCad doesn't treat passive USB connector pins as active power sources. I initially put `PWR_FLAG` symbols on the LDO outputs too, which caused *"Power output and Power output are connected"* conflicts—removing those from the regulator outputs and placing `PWR_FLAG` strictly on `VBUS`, `A_VBUS`, and `GND` cleared every power error.
+
+* **Footprint Assignments:** ERC also flagged missing footprints on `U2` (`PCM1808`) and `U3` (`OPA1652`). I assigned the footprints to the ADC and chose the **`DGK8-M` (Maximum density)** `DGK8-M` variant too for the op-amp so the slightly longer pads make hand-soldering much easier.
+
+### Datasheets
+
+* https://www.ti.com/lit/ds/symlink/opa1652.pdf
+
+* https://www.ti.com/lit/ds/symlink/pcm1808.pdf
+
+![](https://fabricate.hackclub-assets.com/811e84c16a6eb7d562b5afd7f88b6512008a44b67ba6f0386388d03ea3abb1a1/image-png/Screenshot%20%283800%29.png)
+![](https://fabricate.hackclub-assets.com/2b1d69d3367fcc22a9d69dbb7035d579d49d565c64bccd7e445bcd70af13692b/image-png/Screenshot%202026-12-05%20213858.png)
+![](https://fabricate.hackclub-assets.com/c9648c446fd8f96272aeb8b640a53a35d46868ecec097bccbc504749148f2a47/image-png/Screenshot%20%283803%29.png)
+![](https://fabricate.hackclub-assets.com/5a88b4d7c35bf74de86bca373e2c9de4efd682fe91c46fa42568114cf8a3c85b/image-png/Screenshot%20%283804%29.png)
+![](https://fabricate.hackclub-assets.com/fb3f624440a60f5eb0a5832f49d05ec932104333b23a04dc1bd0c958fe21ba44/image-png/Screenshot%20%283798%29.png)
+![](https://fabricate.hackclub-assets.com/2cecce79612de4d1a3e619f777b22ae225f098d152152f0abe968fe89cd1fb31/image-png/Screenshot%20%283799%29.png)
+
+**Total time spent: 3h**
