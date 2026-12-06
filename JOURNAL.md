@@ -3,7 +3,7 @@ title: "Prograde Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "13h 36m"
+total_time: "15h 18m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -309,3 +309,49 @@ Different connectors on the board serve very different mechanical roles, so I ta
 ![](https://fabricate.hackclub-assets.com/eed50f2649865094a00702d8c039d7f45af72b7d86351a21ca9c26772d862c3e/image-png/Screenshot%20%283808%29.png)
 
 **Total time spent: 24m**
+
+# December 7, 2026: PCB Outline & Footprint Re-assignment
+
+**Date:** December 7, 2026
+
+**Time spent:** ~1.7 hours.
+
+---
+
+### Overview
+
+Few late night work, defining the exact physical board outline on KiCad's `Edge.Cuts` layer so the PCB drops directly into my existing USB microphone housing, fixing two IC footprint mismatches, and configuring a 4-layer PCB stackup to keep the audio signal path clean inside the tight enclosure. Oh, also added 2 mounting holes!
+
+### Shaping the Board Outline & Screw Notches
+
+Using digital caliper measurements of the microphone chassis, I drew a custom **trapezoidal board outline** (`35.9 mm` top width tapering down to `32.9 mm` bottom width over a `45.3 mm` length).
+
+* **Why?** The microphone body tapers slightly toward the base, so a standard rectangular PCB wouldn't slide all the way into the internal mounting rails.
+
+Next, I cut two semi-circular side notches into the tapered edges `21.6 mm` down from the top edge for the housing screws.
+
+* **Why?** Because the screw centers sit right on the outer edges of the trapezoid, full circular drill holes would have broken through the board perimeter. Measuring the screw hardware showed a `3.2 mm` shaft and a `3.9 mm` head—by cutting inward edge notches instead of oversized holes, the screw heads act as a flange to clamp the PCB securely against the chassis.
+
+### Re-assigning Mismatched IC Footprints
+
+When I imported my schematic into the PCB editor, I noticed that two of my main audio ICs had imported with the wrong physical pin counts:
+
+* **`PCM1808PWR` (`U2`):** Imported as an 8-pin package instead of its 14-pin body. I cleared the default library filter and re-assigned it to **`Package_SO:TSSOP-14_4.4x5mm_P0.65mm`**.
+
+* **`OPA1652AIDGK` (`U3`):** Imported as a 4-pin symbol footprint instead of an 8-pin op-amp. I re-assigned it to **`Package_SO:VSSOP-8_3x3mm_P0.65mm`** (MSOP-8).
+
+* **Why?** Both parts had defaulted to generic library footprints with mismatched pin counts, which would have prevented proper routing and made it impossible to solder the actual chips onto the finished board.
+
+### Switching to a 4-Layer PCB Stackup
+
+Finally, I updated the Board Setup in KiCad from 2 copper layers to a **4-layer stackup** (`F.Cu` Signal, `In1.Cu` GND Plane, `In2.Cu` Power Plane, `B.Cu` Signal).
+
+* **Why?** Fitting high-speed digital clocks (USB and I²S) alongside a low-level analog microphone preamp inside a compact `35.9 mm × 45.3 mm` footprint on a 2-layer board would slice up the ground pour and risk digital switching noise bleeding into the audio floor. Moving `GND` and power (`3.3V` / `A_VBUS`) onto dedicated internal planes gives much better noise shielding and frees up both outer layers for cleaner component placement and routing.
+
+---
+
+![](https://fabricate.hackclub-assets.com/7158ab76191361386aa1591fda0b795bd8fda0331c94b393a81f7a7ee3142b0c/image-png/Screenshot%20%283822%29.png)
+![](https://fabricate.hackclub-assets.com/7f2660a9bcd11d5766052763c07d70bef97e57ee87ab56e8eba5b34a094737bb/image-png/Screenshot%20%283823%29.png)
+![](https://fabricate.hackclub-assets.com/da7586a238df09015652d4d914d8976f703983d515fb6a52e5329a3bd10a855d/image-png/Screenshot%20%283824%29.png)
+
+**Total time spent: 1h 42m**
