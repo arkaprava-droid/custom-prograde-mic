@@ -3,7 +3,7 @@ title: "Prograde Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "13h 12m"
+total_time: "13h 36m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -266,3 +266,46 @@ With all blocks wired up, I organized the schematic layout from left to right an
 ![](https://fabricate.hackclub-assets.com/2cecce79612de4d1a3e619f777b22ae225f098d152152f0abe968fe89cd1fb31/image-png/Screenshot%20%283799%29.png)
 
 **Total time spent: 3h**
+
+# December 6, 2026: Assigning the Footprints
+
+**Date:** December 6, 2026
+
+**Time spent:** ~0.4 hours.
+
+---
+
+### Overview
+
+My morning started with assigning the footprints to all the components in my KiCad schematic before moving into the layout editor. Since I plan to assemble this board myself with a soldering iron rather than using a stencil or hot air station or reflow oven ( i don't have them 🥲), every footprint choice was driven by **hand-solderability**.
+
+### SMD Passives & Polarized Tantalum Capacitors
+
+For all standard resistors, ceramic decoupling capacitors, and the `FB1` ferrite bead (`600Ω @ 100 MHz`), I selected **0805 `HandSolder`** footprints (`R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` and `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder`).
+
+* **Why?** 0805 parts are large enough to grip comfortably with tweezers, and KiCad's `HandSolder` variants extend the copper pads slightly outward so my iron tip can easily heat both the pad and the component lead without causing tombstoning.
+
+For the larger polarized capacitors (`10 µF`, `22 µF`, and `47 µF`), I wanted to keep the board fully surface-mount without dealing with bulky radial cans or tricky aluminum SMD electrolytics. Instead, I assigned **SMD Tantalum `HandSolder`** footprints (`CP_EIA-3528-21_Kemet-B_HandSolder`), which sit flat on wide rectangular pads just like oversized resistors.
+
+### Crystal & Fixed IC Packages
+
+* **12 MHz Crystal (`Y1`):** Rather than a tall through-hole crystal, I went with the 2-pin SMD **`Crystal_SMD_HC49-SD`** footprint. Its gull-wing leads stick out horizontally from the sides of the package, making them easy to solder by hand while keeping a low profile on the board.
+(*Earlier I had **`Crystal_SMD_HC49-SD_HandSoldering`** selected, but its solderpads were too big so i switched to **`Crystal_SMD_HC49-SD`.*** ) 
+
+* **Active ICs (`U1`, `U2`, `U3`):** The `STM32F401RBT6` (`LQFP-64_10x10mm_P0.5mm`), `PCM1808PWR` (`PCM1808:DGK8-M`), and `OPA1652AIDGK` (`OPA1652:DGK8-M`) have fixed physical lead pitches (`0.5 mm` and `0.65 mm`), so I assigned their exact standard packages and plan to drag-solder them using flux.
+
+### Connectors & Off-Board Wiring
+
+Different connectors on the board serve very different mechanical roles, so I tailored each footprint accordingly:
+
+* **USB Input (`J1`):** Assigned a 4-pin right-angle shrouded **`JST_XH_S4B-XH-A-1_1x04_P2.50mm_Horizontal`** through-hole header. This lets me connect a pre-wired panel-mount USB-B jack cleanly and prevents accidentally plugging the cable in backwards.
+
+* **ST-Link V2 Programming (`J2`):** Since I will only flash the STM32 firmware once or twice during setup, I didn't want permanent through-hole pins sticking off the board. I assigned an unpopulated SMD footprint (**`PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left`**) so I can simply tin the pads and hold Dupont jumper tips against them during flashing.
+
+* **Microphone Capsule Pads (`J3`):** Assigned **`SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm`**. The wide 4.6 mm hole spacing prevents solder bridges between `M+` and `M-`, while the extra unplated strain-relief holes let me loop the capsule wires through the PCB so tugging on them won't rip the copper pads off.
+
+---
+
+![](https://fabricate.hackclub-assets.com/eed50f2649865094a00702d8c039d7f45af72b7d86351a21ca9c26772d862c3e/image-png/Screenshot%20%283808%29.png)
+
+**Total time spent: 24m**
