@@ -3,7 +3,7 @@ title: "Prograde Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "15h 18m"
+total_time: "19h 18m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -355,3 +355,38 @@ Finally, I updated the Board Setup in KiCad from 2 copper layers to a **4-layer 
 ![](https://fabricate.hackclub-assets.com/da7586a238df09015652d4d914d8976f703983d515fb6a52e5329a3bd10a855d/image-png/Screenshot%20%283824%29.png)
 
 **Total time spent: 1h 42m**
+
+# December 7, 2026: Layout management
+
+**Date:** December 7, 2026 (entry 3)
+
+**Time spent:** ~4 hours
+
+---
+
+### Overview
+
+Lets work on PCB layout phase for my project, focusing on getting the foundational power and digital blocks placed cleanly before touching the sensitive analog audio section. I finalized the power input layout, swapped out a bulky crystal footprint, and locked in the placement for the `STM32F401RBT6` along with its decoupling capacitors and clock circuit.
+
+### Power Input Section & Switching to an SMD Crystal
+
+I started by organizing the USB and power regulation section (`J1`, `U4`, `U5`, `U6`, and their filter capacitors) along the bottom edge of the board. Keeping the power domain isolated at the bottom gives me a clean separation from the analog audio circuitry that will eventually sit at the top.
+
+While laying out the clock circuit for the STM32, I ran into a physical space issue: the original HC-49 through-hole crystal (`Y1`) was massive and crowded the mounting holes on my compact 35.9 mm × 45.3 mm board. 
+
+* **Why I changed it:** I swapped the schematic symbol to `Crystal_GND23_Small`. Switching to a low-profile SMD package freed up critical board real estate, i wanted to put the crystal and its two `12pF` load capacitors (`C15`, `C16`) right next to the STM32's `PH0`/`PH1` oscillator pins to keep the clock loop short and noise-free but it came with some compromises😭(couldnt achieve what I wanted, will look into it later)
+
+### STM32 Orientation & Decoupling Placement
+
+Next, I focused on placing the `STM32F401RBT6` (`U1`) in the center of the board and surrounding it with its decoupling capacitors.
+
+I debated rotating the STM32 45 degrees into a diamond orientation to give the crystal extra clearance from the left mounting hole (`H1`). However, I decided to **keep the MCU orthogonal (0-degree rotation)**.
+
+* **Why?** Rotating a QFP package 45 degrees increases its X/Y bounding box, which would crowd both mounting holes and force all my USB, power, and I²S traces into awkward diagonal paths. Keeping it square allows traces to run cleanly to their respective board zones while leaving plenty of room to place each `100nF` decoupling capacitor within 1–2 mm of its `VDD`/`VDDA` pin cluster.
+
+---
+
+![](https://fabricate.hackclub-assets.com/d5c9d232f1ca32bcc6498826480b26d57af5802ec632278237a75e7080754e18/image-png/Screenshot%20%283839%29.png)
+![](https://fabricate.hackclub-assets.com/aaab4bc7809ddba53726fa1890728726775d27e7d2d4b3630523bf86a63a9540/image-png/Screenshot%202026-12-07%20213510.png)
+
+**Total time spent: 4h**
