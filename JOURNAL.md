@@ -3,7 +3,7 @@ title: "Prograde Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "19h 18m"
+total_time: "24h 18m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -390,3 +390,46 @@ I debated rotating the STM32 45 degrees into a diamond orientation to give the c
 ![](https://fabricate.hackclub-assets.com/aaab4bc7809ddba53726fa1890728726775d27e7d2d4b3630523bf86a63a9540/image-png/Screenshot%202026-12-07%20213510.png)
 
 **Total time spent: 4h**
+
+# December 8, 2026: PCB Editor work
+
+**Date:** December 8, 2026
+
+**Time spent:** ~5 hours
+
+---
+
+### Overview
+
+Today's focus was transitioning from the schematic into the PCB Editor to complete the full initial component placement layout for the project. While the board still needs some fine-tuning before I move on to full trace routing, getting every block positioned strategically sets the foundation for clean signal integrity and easy debugging later on.
+
+### Partitioning Analog and Digital Domains
+
+When laying out a mixed-signal board like this, the biggest challenge is keeping high-speed digital switching noise out of the sensitive analog audio path. To solve this, I physically partitioned the board into distinct zones:
+
+* **Upper Section (Analog & ADC):** I grouped the microphone input stage, op-amp conditioning, and the `PCM1808PWR` ADC together near the top of the board. Keeping these components tightly clustered minimizes the length of sensitive analog traces, reducing the chance of picking up electromagnetic interference (EMI) or parasitic noise.
+
+* **Lower Section (Digital & USB):** I placed the `STM32F401RBT6` microcontroller in the centre and the USB interface toward the bottom. Isolating the digital logic and clock lines away from the analog front-end prevents high-frequency switching noise from coupling into the audio signal before it gets digitized.
+
+### Designing for Practical Debugging (`TP1` & `TP2`)
+
+During placement, I also thought ahead to hardware bring-up and troubleshooting. Instead of cluttering the board with unnecessary test points, I narrowed my ground references down to just two dedicated test points: **`TP1`** and **`TP2`**, both tied directly to the `GND` net.
+
+* **Why?** Having two strategically spaced ground points makes probing rails and signals with a multimeter or oscilloscope significantly easier without stretching ground leads across active traces. I placed `TP1` near the upper analog/ADC section and `TP2` near the lower STM32 section, ensuring both sit in open, accessible spots away from tight component courtyards and mounting holes.
+
+### Next Steps & Layout Tuning
+
+Even though the full component placement is now on the board, a few areas still need fine-tuning before I commit to routing:
+
+1. **Decoupling Capacitor Proximity:** Double-checking that all bypass capacitors sit as close as physically possible to their respective pins
+
+2. **Courtyard & Clearance Checks:** Tweaking tight component spacing around connectors and test points so copper zone fills (`GND` planes) flow cleanly without creating isolated copper islands.
+
+3. **Trace Routing Prep:** Adjusting the orientation of the `STM32` and `PCM1808` slightly if needed to untangle the I²S data and clock ratsnest lines (`SCKI`, `LRCK`, `BCK`, and `DOUT`).
+
+---
+
+![](https://fabricate.hackclub-assets.com/67277e3e59bec86b27e5ba7cab7e3a3de028f96cdd6b86bc9aa17d41ac1b3202/image-png/Screenshot%20%283847%29.png)
+![](https://fabricate.hackclub-assets.com/4c93d9b58fc73d1df8530f0d1bf8c015e73e13eae92ed2f4de6504ccf62a11d4/image-png/Screenshot%202026-12-08%20185413.png)
+
+**Total time spent: 5h**
