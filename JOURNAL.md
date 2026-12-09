@@ -8,16 +8,26 @@ total_time: "31h 18m"
 
 # December 3, 2026: Planning board size according to encloure
 
-# Journal Entry: PCB Dimension Planning
+**Date:** December 3, 2026 
+**Time Spent:** 36 minutes
 
-**Time Spent:** 0.6 hours (2:15 PM – 2:48 PM)
+---
 
 ## Overview
-During this session, I focused on mapping out the maximum allowable dimensions for the printed circuit board (PCB) to ensure a proper fit inside the target enclosure, and compared those maximum limits against my current pcb.
+Before getting into the actual circuit design, I wanted to figure out how much space I had to work with. Since I'm designing this microphone PCB to fit inside an existing enclosure, getting the dimensions right from the beginning was important.
 
-## Key Actions Taken
-* **Enclosure Analysis:** Evaluated internal physical constraints, mounting points, and clearance boundaries.
-* **Size Comparison:** Measured the maximum possible PCB dimensions that can physically fit and cross-referenced them with my current pcb.
+I spent this session measuring the enclosure, checking the internal space, and figuring out the maximum PCB dimensions I could work with without running into clearance or mounting issues.
+
+## What I Worked On
+
+- **Enclosure measurements:** I checked the internal dimensions, mounting points, and available clearance to understand how much room I had for the PCB.
+- **PCB size comparison:** After figuring out the maximum possible board dimensions, I compared them with my current PCB design to see whether everything would fit comfortably.
+
+I wanted to make sure the board wouldn't just fit on paper but would also sit properly inside the actual microphone body.
+
+**Total Time Spent: 36 minutes**
+
+---
 
 ![](https://fabricate.hackclub-assets.com/58dce6bcb05b9e30e84de949f5e0a6627ceb0051ef874dacbb149ee6d0b51397/image-jpeg/WhatsApp%20Image%202026-12-03%20at%202.59.55%20PM.jpeg)
 
@@ -25,30 +35,60 @@ During this session, I focused on mapping out the maximum allowable dimensions f
 
 # December 3, 2026: Component Selection
 
-**Session Date:** December 3, 2026
-**Time Log:** 2:48 PM – 4:15 PM  
-**Main Focus:** Main components
+**DateL** December 3, 2026
+**Time:** ~1hr30mins
+
+**Main Focus:** Component selection and hardware architecture.
 
 ---
 
-## Session Overview
-I wanted to target **24bit and 48kHz** audio performance.
-After reviewing single-chip options and my existing hardware setup, I decided to go with a **Modular Two-Chip Design (MCU + High-Performance Codec)**.
+## Overview
+With the enclosure dimensions roughly figured out, I moved on to selecting the main components for the microphone.
 
----
+My target was to achieve **24-bit audio at a 48 kHz sampling rate**. I initially looked into single-chip solutions, but after comparing the available options and considering the hardware I wanted to build, I decided to go with a modular two-chip architecture consisting of a dedicated audio ADC and a microcontroller.
 
-## Selected Components
+The idea is to let each chip handle a specific job instead of trying to squeeze everything into one component.
 
-1. **Analog-to-Digital Converter (ADC):** Texas Instruments **PCM1808**
-   * *Purpose:* Handles crystal-clear 24-bit audio conversion from the microphone's analog front-end.
-2. **USB Audio Bridge / Controller:** **STM32F4 series** (e.g., STM32F411)
-   * *Purpose:* Processes the I²S digital stream from the ADC and manages USB Audio Class streaming straight to the computer.
-3. **Power Regulation:** **AP2112K-3.3** LDO Regulator
-   * *Purpose:* Steps down 5V USB VBUS power into a clean 3.3V rail with high PSRR to eliminate digital noise.
-4. **Interface & Protection:** 
-   * **USB-B female receptacle** as input
-   * **USBLC6-2SC6** ESD protection diode array for safety against static discharge.
-5. **Analog Front-End:** Low-noise operational amplifier (such as the **OPA1652**) to buffer the signal from a **16mm condenser/electret capsule**.
+## Components I've Selected
+
+**1. Audio ADC — Texas Instruments PCM1808**
+
+This will handle the analog-to-digital conversion. The signal coming from the microphone's analog front-end will be converted into a 24-bit digital audio stream.
+
+**2. USB Audio Controller — STM32F4 Series**
+
+I needed a microcontroller that could receive digital audio through I²S and send it directly to my computer over USB using USB Audio Class (UAC).
+
+The STM32F4 series looked like a suitable option because of its built-in USB peripheral and audio interface support.
+
+**3. Power Regulation — AP2112K-3.3**
+
+For power regulation, I selected the AP2112K-3.3 LDO. It will convert the incoming 5V USB supply into a regulated 3.3V rail.
+
+Since this is an audio project, I also wanted to pay attention to power supply noise rather than simply using any available regulator.
+
+**4. USB Interface and Protection**
+
+For the USB connection, I selected:
+
+- USB-B female receptacle as the input interface.
+- USBLC6-2SC6 for ESD protection.
+
+The protection IC will help protect the USB interface from electrostatic discharge when connecting or disconnecting the cable.
+
+**5. Analog Front-End — OPA1652**
+
+For the microphone's analog section, I shortlisted the OPA1652 low-noise operational amplifier.
+
+It will be used to buffer and amplify the relatively weak signal coming from the 16mm condenser/electret microphone capsule before sending it to the PCM1808 ADC.
+
+## Final Thoughts
+
+At this point, I had a rough idea of how the entire system would work. The microphone capsule would feed the analog front-end, the PCM1808 would convert the signal into digital audio, and the STM32 would take care of sending that audio to the computer over USB.
+
+This modular approach gave me a clearer direction for the schematic design, so I decided to move forward with it.
+
+**Total Time Spent: 1 hour 30 minutes**
 
 ---
 
@@ -58,48 +98,84 @@ After reviewing single-chip options and my existing hardware setup, I decided to
 
 # December 4, 2026: Designing the USB Power & Analog Regulation Stage
 
-**Date:** December 4, 2026  
-**Time Spent:** ~2.5 hours.
-**Focus:** Footprint Setup, and Schematic Design (USB Power, ESD Protection, & 3.3V LDO)
+**Date:** December 4, 2026 
+**Time Spent:** ~2.6 hours.
+
+**Main Focus:** Footprint selection and schematic design (USB power, ESD protection, and 3.3V LDO).
 
 ---
 
-### Overview
-Today I started building the schematic for my project. Because audio circuits are notoriously sensitive to power supply ripple and high-frequency digital noise from USB hosts, I decided to work on the **Power Section** first. My goal was to take raw 5V USB power, protect the board from static discharge, filter out switching noise, and step it down to a clean `3.3V_ANALOG` rail.
+## Overview
+Today I finally started working on the schematic in KiCad!
+Instead of jumping straight into the audio circuitry, I decided to start with the power section. Audio circuits can be quite sensitive to power supply ripple and noise, especially when the board is powered directly from a computer's USB port.
 
----
+My goal was pretty straightforward: take the incoming 5V USB power, add the necessary protection and filtering, and generate a clean 3.3V rail for the analog section.
 
-### 1. Part Selection & Hand-Solderability Setup
-Before wiring anything up, I spent time selecting footprints and symbols that balance audio performance with **hand-solderability**. Since I will be assembling this board myself, I deliberately avoided leadless QFN chips:
-* **ICs (`STM32F401` , `OPA1652` & `PCM1808`):** While looking up MCUs ,op-amps and ADCs, I verified package variants to make sure I chose parts with exposed gull-wing pin from verified distributors.
+## 1. Choosing Components and Making Them Easy to Hand-Solder
 
----
+Before connecting anything, I spent some time going through component symbols and footprints.
 
-### 2. USB Input & ESD Protection (`J1` & `U5`)
-I started the circuit with a 4-pin USB-B interface (`J1`) feeding directly into a **USBLC6-2SC6** (`U5`) ESD protection array.
+One thing I had to keep in mind throughout this project was that I would be assembling the PCB myself. I don't have a reflow oven or a proper hot-air setup, so choosing components that I could realistically solder using a regular soldering iron was important.
 
-* **Why ESD First?** I placed `U5` immediately after the USB connector—*before* any bulk capacitors—so that high-voltage static spikes from plugging in a cable get clamped straight to `GND` rather than degrading my ceramic capacitors or damaging downstream audio chips.
-* **Debugging & Catching Mistakes:** While wiring the pass-through data lines on `U5`, I initially mislabeled **Pin 6** as `D+`. Checking the internal schematic symbol saved me from a major headache: Pins 1 & 6 are internally shorted for `D-`, and Pins 3 & 4 are shorted for `D+`. I corrected Pin 6 to `D-` so the differential pairs wouldn't short together.
-* **Bulk Decoupling (`C1`):** Right after Pin 5 (`VBUS`) of the ESD chip, I placed a **10µF non-polarized ceramic capacitor** (`C1`) to smooth out voltage dips during hot-plugging. I opted for an X5R/X7R ceramic rated for 16V/25V to avoid DC bias derating and eliminate reverse-polarity mistakes during assembly.
+For the main ICs (`STM32F401`, `OPA1652`, and `PCM1808`), I checked the available package variants and looked for parts with exposed gull-wing leads rather than leadless QFN packages.
 
----
+It might seem like a small decision, but I didn't want to end up with a PCB full of components that I couldn't actually assemble.
 
-### 3. Power Rail Isolation & Voltage Regulation (`FB1` & `U4`)
-Raw USB `VBUS` carries high-frequency noise from the host computer. To keep that noise out of the microphone's analog stage:
-1. **Ferrite Bead Filtering (`FB1`):** I placed a **`600Ω @ 100MHz` ferrite bead** in series after `C1` to split raw `VBUS` into a dedicated **`A_VBUS`** (Analog VBUS) net.
-2. **3.3V LDO Regulator (`AP2112K-3.3`):** I fed `A_VBUS` into an **AP2112K-3.3** (`U4`). I chose this regulator because of its low dropout voltage, high ripple rejection, and easy-to-solder `0.95 mm` pin pitch.
-3. **Stability & Output Filtering:** I tied `EN` (Pin 3) directly to `VIN` (Pin 1) so the rail powers up automatically on USB connection, added a **1µF input capacitor (`C2`)** right at `VIN`, and placed a **10µF output capacitor (`C3`)** on Pin 5 (`VOUT`) to establish a rock-solid **`3.3V_ANALOG`** rail.
+## 2. USB Input and ESD Protection (`J1` and `U5`)
 
----
+I started the circuit with a 4-pin USB-B interface (`J1`) connected to the `USBLC6-2SC6` ESD protection IC (`U5`).
 
-### Datasheets
-- https://www.diodes.com/assets/Datasheets/AP2112.pdf
-- https://media.digikey.com/pdf/Data%20Sheets/UTD%20Semi%20PDFs/USBLC6-2SC6.pdf
+I placed the protection IC immediately after the USB connector, before the bulk capacitors. The idea was to give electrostatic discharge a path to ground before it could reach and potentially damage the rest of the circuit.
 
----
+While wiring the USB data lines, I actually caught a small but important mistake.
 
-### Current Schematic Status
+I had initially labelled Pin 6 as `D+`. After checking the internal schematic of the USBLC6-2SC6, I noticed that Pins 1 and 6 are internally connected to `D-`, while Pins 3 and 4 are connected to `D+`.
+
+I corrected the connection before moving forward. A mistake like this could have caused unnecessary troubleshooting later.
+
+I also added a **10µF ceramic capacitor (`C1`)** after the VBUS output of the protection section to help smooth out voltage fluctuations when connecting the USB cable.
+
+I went with an X5R/X7R capacitor rated for 16V/25V to account for DC bias effects and avoid polarity-related issues during assembly.
+
+## 3. Filtering the USB Supply and Generating 3.3V
+
+One thing I didn't want was high-frequency noise from the computer's USB supply making its way directly into the microphone's analog circuitry.
+
+To deal with that, I added a small filtering stage before the LDO.
+
+**Ferrite Bead (`FB1`)**
+
+I placed a 600Ω @ 100MHz ferrite bead in series with the USB supply. This separates the raw USB VBUS from a filtered supply rail that I named `A_VBUS` (Analog VBUS).
+
+**3.3V LDO (`AP2112K-3.3`)**
+
+Next, I connected `A_VBUS` to the AP2112K-3.3 LDO (`U4`).
+
+I selected this regulator because of its low dropout voltage, ripple rejection characteristics, and relatively comfortable 0.95mm pin pitch for hand-soldering.
+
+For the surrounding components, I added:
+
+- `EN` (Pin 3) connected directly to `VIN` (Pin 1), so the regulator switches on automatically when USB power is available.
+- A 1µF input capacitor (`C2`) close to the VIN pin.
+- A 10µF output capacitor (`C3`) connected to VOUT (Pin 5).
+
+Together, these components establish the `3.3V_ANALOG` supply rail for the rest of the circuit.
+
+## Datasheets
+
+- [AP2112 Datasheet](https://www.diodes.com/assets/Datasheets/AP2112.pdf)
+- [USBLC6-2SC6 Datasheet](https://media.digikey.com/pdf/Data%20Sheets/UTD%20Semi%20PDFs/USBLC6-2SC6.pdf)
+
+## Current Schematic Status
+
+At the end of this session, the USB input, ESD protection, filtering, and 3.3V regulation sections were in place.
+
+There was still plenty of circuitry left to design, but getting the power section done gave me a good starting point for the rest of the schematic.
+
 ![](https://fabricate.hackclub-assets.com/895ced0bf572859b2f97871450783192b1a8c0c843a4971e3657f5248b144522/image-png/Screenshot%20%283786%29.png)
+
+
+**Total Time Spent: 2 hours 36 minutes**
 
 ---
 
@@ -107,47 +183,112 @@ Raw USB `VBUS` carries high-frequency noise from the host computer. To keep that
 
 # December 5, 2026: STM32F401RBT6 and Audio Bridge
 
-**Date:** December 5, 2026
-
+**Date:** December 5, 2026 (entry1)
 **Time Spent:** 3 hours (12:00 AM – 3:00 AM)
 
-**Focus:** Microcontroller Selection, Datasheet Verification, Split Power Domains, USB/SWD Routing, & High-Speed Clocking (`U1`)
+**Main Focus:** Microcontroller selection, datasheet verification, power separation, USB/SWD connections, and external clock configuration.
 
 ---
 
-### Overview
+## Overview
+This was a late-night session, and I spent most of it working on the microcontroller section of the schematic.
 
-After finishing the analog power stage earlier, I spent a late-night session designing the **Microcontroller & USB Interface** (`U1`). Since my project uses a modular two-chip architecture to keep noisy digital logic isolated from the sensitive audio converter, the STM32's job is to receive 24-bit digital audio over I²S from the `PCM1808` ADC and stream it to the host computer via USB Audio Class (UAC). Reading through the `STM32F401RBT6` and `USBLC6-2SC6` datasheets closely during this session saved me from several critical hardware bugs before moving to PCB layout.
+Since I'm using a two-chip architecture, the STM32 will handle the digital side of things. It needs to receive audio data from the PCM1808 through I²S and then send that data to my computer over USB using USB Audio Class.
 
-### 1. Choosing the `STM32F401RBT6` (`LQFP-64`)
+I wanted to get the microcontroller connections right before moving on to the PCB layout. So, I spent quite a bit of time going through the STM32F401RBT6 datasheet and checking the actual pin configurations.
 
-Initially, I looked at the `UFQFPN-48` (`STM32F401CRUx`) package, but after comparing package drawings in the datasheet, I switched to the **`STM32F401RBTx` in an `LQFP-64` package** before wiring the schematic:
+That turned out to be worth it because I caught a few mistakes before they could become PCB problems.
 
-* **Hand-Solderability & Probing:** Unlike the leadless QFN package—which hides pads underneath and requires hot air or a reflow oven—the `LQFP-64` has exposed gull-wing leads around all four sides. This makes it much easier to hand-solder, inspect visually, and probe with a multimeter during bring-up.
+## 1. Choosing the STM32F401RBT6 (LQFP-64)
 
-* **Headroom for Expansion:** Both variants share the same 84 MHz ARM Cortex-M4 core, native USB 2.0 peripheral, and I²S interfaces, but the `LQFP-64` gives me 50 GPIOs instead of 36 so I can easily add a hardware mute button or status LEDs later (*no plans tho*).
+Initially, I was considering the `UFQFPN-48` package (`STM32F401CRUx`).
 
-### 2. Isolating `3.3V_DIGITAL` from `3.3V_ANALOG`
+However, after comparing the package dimensions and pin arrangements in the datasheet, I decided to switch to the `STM32F401RBT6` in the **LQFP-64 package**.
 
-One of the most important architectural decisions tonight was splitting my 3.3V supply into two domains so the microcontroller's 84 MHz switching transients don't bleed into my microphone recordings:
+There were two main reasons behind this decision.
 
-* **Catching the `VCAP1` Capacitor Mistake via Datasheet:** While reviewing the `STM32F401RBT6` electrical characteristics datasheet, I double-checked the internal core voltage regulator requirements on Pin 30 (`VCAP1`). I had initially placed a `100 nF` capacitor (`C13`) there, which the datasheet warns will cause erratic core resets and instability. I swapped `C13` to the required **`4.7 µF` low-ESR ceramic capacitor** to `GND`.
+**Easier hand-soldering and debugging**
 
-### 3. Verifying Datasheets & Solving Schematic Routing Issues
+Unlike QFN packages, the LQFP-64 has exposed gull-wing pins around all four sides. This makes it much easier to solder with a regular iron, inspect the connections, and probe individual pins using a multimeter.
 
-Reading the actual pinout diagrams and internal block schematics helped me catch and resolve several wiring issues again:
+Since I'll be assembling the board myself, this was a pretty important factor.
 
-* **Fixing Misplaced Pin Labels & Floating Wires:** During a careful pin-by-pin audit against the `LQFP-64` pinout table, I caught that `PA11`/`PA12` and `SWDIO`/`SWCLK` had initially been placed on the wrong GPIO pins (`PC10`/`PC11` and `PC13`/`PC14`). I corrected the mappings to **Pin 44 (`PA11`)**, **Pin 45 (`PA12`)**, **Pin 46 (`PA13` / `SWDIO`)**, and **Pin 49 (`PA14` / `SWCLK`)**.
+**More GPIO pins for future expansion**
 
-* **Simplified Programming & Reset (`J2`):** Instead of adding physical `BOOT0` buttons that take up PCB space inside a microphone body, I pulled `BOOT0` (Pin 60) permanently low through a `10 kΩ` resistor (`R1`) and wired a 5-pin `SWD` header (`J2` — `3.3V_DIGITAL`, `SWDIO`, `SWCLK`, `GND`, and `NRST` with a `100 nF` filter cap `C14`). This allows direct flashing and live debugging via ST-Link V2.
+Both variants share the same 84 MHz ARM Cortex-M4 core, USB 2.0 peripheral, and I²S capabilities.
 
-### 4. Adding the 12 MHz High-Speed External Crystal (`Y1`)
+However, the LQFP-64 version provides 50 GPIOs instead of 36, giving me some extra room for future additions like a hardware mute button or status LEDs. I don't have any immediate plans for those, though.
 
-Checking the USB peripheral clock requirements in the datasheet showed that USB 2.0 Full-Speed requires tight ±0.25 clock accuracy, whereas the STM32's internal 16 MHz RC oscillator drifts too much over temperature—which would cause dropped audio packets or USB enumeration failures.
+## 2. Separating the Analog and Digital Power Rails
 
-* **Crystal & Load Capacitor Calculation:** I added a **12 MHz quartz crystal (`Y1`)** across `PH0` (`OSC_IN`, Pin 5) and `PH1` (`OSC_OUT`, Pin 6).I selected two **`12 pF` load capacitors (`C15`, `C16`)**.
+One of the more important decisions I made during this session was separating the 3.3V supply into two different domains:
 
-* **Audio Clock Synergy:** Beyond keeping USB packets drop-free, a 12 MHz crystal allows the STM32's internal audio PLL to synthesize a clean, low-jitter `12.288 MHz` Master Clock (`MCK`) for the `PCM1808` ADC in the next stage.
+- `3.3V_ANALOG`
+- `3.3V_DIGITAL`
+
+The reason is simple: the STM32 runs at a relatively high clock frequency, and its digital switching activity can introduce noise into the power supply.
+
+I didn't want that noise interfering with the sensitive microphone preamp and ADC circuitry.
+
+While checking the STM32 datasheet, I also caught a mistake in the core regulator capacitor connection.
+
+I had initially placed a 100nF capacitor (`C13`) on the STM32's `VCAP1` pin (Pin 30). However, the datasheet specifies a **4.7µF low-ESR ceramic capacitor** for this connection.
+
+I replaced it with the correct value before continuing. Definitely one of those things that makes reading the actual datasheet worthwhile!
+
+## 3. Checking Pin Connections and Fixing Routing Mistakes
+
+After the power connections, I went through the STM32 pinout carefully and compared it against my schematic.
+
+During this check, I noticed that I had initially assigned some important pins incorrectly.
+
+The `PA11`/`PA12` USB connections and `SWDIO`/`SWCLK` programming connections were mapped to the wrong GPIOs (`PC10`/`PC11` and `PC13`/`PC14`).
+
+I corrected the assignments to:
+
+- Pin 44 — `PA11`
+- Pin 45 — `PA12`
+- Pin 46 — `PA13` / `SWDIO`
+- Pin 49 — `PA14` / `SWCLK`
+
+I also simplified the programming interface to avoid taking up unnecessary space inside the microphone enclosure.
+
+Instead of adding separate physical BOOT0 buttons, I connected `BOOT0` (Pin 60) permanently LOW through a **10kΩ pull-down resistor (`R1`)**.
+
+For programming and debugging, I added a 5-pin SWD header (`J2`) with:
+
+- `3.3V_DIGITAL`
+- `SWDIO`
+- `SWCLK`
+- `GND`
+- `NRST`
+
+I also added a 100nF filter capacitor (`C14`) on the reset line.
+
+This should let me flash and debug the STM32 using an ST-Link V2 without needing a bulky programming connector permanently installed.
+
+## 4. Adding a 12 MHz External Crystal
+
+Next, I worked on the STM32's clock circuit.
+
+USB Full-Speed requires a fairly accurate clock, and relying on the internal 16 MHz RC oscillator could lead to clock accuracy issues. This could potentially cause USB enumeration problems or unstable audio streaming.
+
+To avoid that, I decided to add an external **12 MHz crystal (`Y1`)**.
+
+I connected it between:
+
+- `PH0` — OSC_IN (Pin 5)
+- `PH1` — OSC_OUT (Pin 6)
+
+I also added two 12pF load capacitors (`C15` and `C16`).
+
+Apart from providing a more accurate clock reference, the external crystal also works with the STM32's internal audio PLL to generate the clock frequencies needed by the PCM1808.
+
+My target was a clean, low-jitter **12.288 MHz Master Clock (MCK)** for the ADC.
+
+At this point, the main microcontroller connections were in place, and I could move on to the digital audio interface.
+
+**Total Time Spent: 3 hours**
 
 ---
 
@@ -158,45 +299,92 @@ Checking the USB peripheral clock requirements in the datasheet showed that USB 
 
 # December 5, 2026: Integrating the PCM1808 Audio ADC with STM32
 
-**Date:** December 5, 2026 (entry 2)
+**Date:** December 5, 2026 (entry2)
+**Time Spent:** ~2.5 hours.
 
-**Time spent:** ~2.5 hours.
+**Main Focus:** I²S configuration, clock generation, ADC operating modes, and digital audio connections.
 
 ---
 
-### Overview
+## Overview
 
-Today's focus was figuring out the digital audio routing between my analog to digital converter, the `PCM1808PWR`, and my `STM32F401RBT6` microcontroller. I spent a couple of hours diving into the TI PCM1808 EVM schematic and the STM32 datasheets to get the hardware configuration right before working on the schematic.
+After getting most of the STM32 section done, I moved on to connecting the PCM1808 audio ADC.
 
-### Figuring out the I²S Interface
+This was one of the more interesting parts of the schematic because I had to figure out exactly how the two chips would communicate and, more importantly, which one should generate the audio clocks.
 
-The PCM1808 outputs digital audio via I²S, which requires four main data and clock lines: `SCKI` (System Clock), `LRCK` (Word Select), `BCK` (Bit Clock), and `DOUT` (Data Out). I needed to map these to the STM32.
+I spent a couple of hours going through the TI PCM1808 EVM schematic and the STM32 datasheets before making the connections in KiCad.
 
-I looked into the STM32's I²S capabilities and found it has two main interfaces available: I2S2 and I2S3\. After comparing them, I realized they are functionally identical for standard audio processing—the only real differences are a negligible variance in power consumption (1.90 µA/MHz vs 1.67 µA/MHz) and their pin mappings (Alternate Function 5 vs Alternate Function 6). I decided I can safely just use whichever one makes the PCB routing cleaner.
+## 1. Understanding the I²S Interface
 
-### Master vs. Slave Mode: Who drives the clocks?
+The PCM1808 sends its converted audio data through an I²S interface.
 
-The biggest architectural decision was figuring out the clocking scheme. Should the ADC or the Microcontroller be the I²S Master?
+To get the audio data across, I needed to connect four main signals:
 
-I decided to configure the **STM32 as the Master** and the **PCM1808 as the Slave**.
+- `SCKI` — System Clock
+- `LRCK` — Word Select / Left-Right Clock
+- `BCK` — Bit Clock
+- `DOUT` — Digital Audio Data Output
 
-* **Why?** The STM32F401RBT6 has a dedicated internal audio PLL (`PLLI2S`) specifically designed to generate precise audio frequencies. By setting the STM32 as the master, it can generate the Master Clock (`MCK`), Word Select, and Bit Clock all in perfect synchronization and feed them directly into the `PCM1808`.
-* If I had made the PCM1808 the master, I would have had to add an external crystal oscillator circuit to the board just to provide its system clock. Using the STM32 as the master saves board space, reduces BOM cost, and prevents audio dropouts caused by clock jitter.
+I then checked the STM32F401's available I²S interfaces.
 
-### Hardwiring the Hardware Modes
+It has two main options: `I2S2` and `I2S3`.
 
-To configure the `PCM1808` to act as a Slave and output standard 24-bit I²S audio, its configuration pins—**`MD0`, `MD1`, and `FMT`**—all need to be driven LOW.
+After comparing their documentation, I found that both can handle the standard audio interface requirements for this project. The main differences I came across were their pin mappings (Alternate Function 5 versus Alternate Function 6) and a negligible difference in the power consumption figures I reviewed (1.90 µA/MHz versus 1.67 µA/MHz).
 
-I debated whether to connect these to the STM32's GPIO pins so I could control them via software, or just hardwire them. I ended up looking at the official TI PCM1808 EVM (Evaluation Module) schematic and decided to hardwire them to Ground using **10kΩ pull-down resistors**.
+So, rather than committing to one immediately, I decided to use whichever interface gives me cleaner PCB routing.
 
-* **Why?** Because my microphone project has a fixed configuration—it will only ever need to operate in Slave mode using the standard 24-bit I²S format. Software flexibility isn't needed here. By hardwiring these pins to ground with 10k resistors, I provide a stable hardware state immune to noise, and more importantly, I free up three GPIO pins on the STM32 that I can now use for user-interface stuff like LEDs or buttons.
+## 2. Deciding Who Generates the Audio Clocks
 
-### Datasheets
+This was probably the biggest decision of this session.
 
-- https://www.ti.com/lit/ug/sbau349/sbau349.pdf
-- https://www.st.com/en/microcontrollers-microprocessors/stm32f401rb.html
-- https://www.ti.com/lit/ds/symlink/pcm1808.pdf?ts=1796370716161&ref_url=https%253A%252F%252Fwww.ti.com%252Fproduct%252FPCM1808%252Fpart-details%252FPCM1808PWR
+I had two options:
 
+1. Make the PCM1808 the I²S Master.
+2. Make the STM32 the I²S Master.
+
+After looking into both configurations, I decided to configure the **STM32 as the Master and the PCM1808 as the Slave**.
+
+Here's why.
+
+The STM32F401 has a dedicated internal audio PLL (`PLLI2S`) that can generate the required audio clock signals.
+
+By making the STM32 the master, it can generate the Master Clock (`MCK`), Word Select (`LRCK`), and Bit Clock (`BCK`) and provide them directly to the PCM1808.
+
+If I had made the ADC the master, I would have needed an additional external clock source for its system clock.
+
+Using the STM32 for clock generation seemed like a cleaner solution because it saves board space, avoids adding another oscillator circuit, and keeps the audio clocking under the microcontroller's control.
+
+## 3. Configuring the PCM1808 Hardware Modes
+
+Next, I had to configure the PCM1808 to operate in Slave mode and output standard 24-bit I²S audio.
+
+The relevant configuration pins are:
+
+- `MD0`
+- `MD1`
+- `FMT`
+
+After checking the official TI PCM1808 EVM schematic, I decided to connect all three pins to GND through **10kΩ pull-down resistors**.
+
+I briefly considered connecting these pins to STM32 GPIOs so that I could change the configuration through software.
+
+However, this microphone will always use the same operating mode and audio format, so I didn't really need that flexibility.
+
+Hardwiring the configuration gives me a stable hardware setup and also frees up three GPIO pins on the STM32 for possible future additions.
+
+## Datasheets and References
+
+- [TI PCM1808 EVM User Guide](https://www.ti.com/lit/ug/sbau349/sbau349.pdf)
+- [STM32F401RB Documentation](https://www.st.com/en/microcontrollers-microprocessors/stm32f401rb.html)
+- [TI PCM1808 Datasheet](https://www.ti.com/lit/ds/symlink/pcm1808.pdf)
+
+## Final Thoughts
+
+With the I²S connections and operating modes figured out, the digital audio path was starting to take shape.
+
+The next thing I needed to work on was the analog side of the microphone, where the actual signal from the capsule would be amplified and prepared for conversion.
+
+**Total Time Spent: 2 hours 30 minutes**
 
 ---
 
@@ -206,57 +394,164 @@ I debated whether to connect these to the STM32's GPIO pins so I could control t
 
 # December 5, 2026: Designing the OPA1652 Preamp Stage
 
-**Date:** December 5, 2026 (entry 3)
+**Date:** December 5, 2026 (entry3)
+**Time Spent:** ~3 hours.
 
-**Time spent:** ~3 hours
-
----
-
-### Overview
-
-This time I focused on designing the analog front-end and preamplifier stage around the **TI `OPA1652AIDGK`** dual operational amplifier. Since my 16 mm electret condenser capsule outputs a weak millivolt-level signal, I needed to design a clean, low-noise amplification and buffering circuit to bring it up to line level before feeding it into my `PCM1808` ADC.
-
-### Power Rail & Supply Voltage Adjustments
-
-While reviewing the `OPA1652AIDGK` datasheet during my first session, I caught a critical hardware constraint: the op-amp requires a minimum single-supply voltage of **4.5V** (operating from 4.5V to 36V).
-
-* **Why this mattered:** Initially, I considered powering the analog stage from my `3.3V_ANALOG` rail, which would have fallen below the chip's minimum operating threshold. Instead, I routed Pin 8 (`V+`) directly to my filtered **`A_VBUS` (5V)** rail—the same clean 5V supply feeding the `PCM1808`'s analog `VCC` pin—and tied Pin 4 (`V−`) to `GND`. This aligns my analog signal chain on a unified 5V supply and maximizes voltage headroom before clipping.
-
-### Biasing the Capsule & Creating a 2.5V Virtual Ground
-
-Because the circuit runs on a single-supply 5V rail with no negative voltage supply, an audio waveform centered at 0V would clip the negative half of the wave. To solve this, I built two separate biasing networks:
-
-1. **Capsule JFET Power (`V_MIC`):** My 16 mm capsule has a built-in JFET impedance converter that needs clean DC power. I filtered `A_VBUS` through a **1 kΩ resistor** and a **47 µF polarized electrolytic capacitor** to strip out high-frequency USB ripple, then fed the capsule's signal pin through a **2.2 kΩ bias resistor**.
-
-2. **Mid-Rail Virtual Ground (`2.5V_BIAS`):** To center the audio waveform safely inside the op-amp's 0V–5V range, I built a voltage divider using two **10 kΩ resistors** in series between `A_VBUS` and `GND` (bypassed with a **10 µF capacitor**). I initially wired them in parallel by mistake, which would have pulled the node straight to 5V, before correcting them into a proper series divider.
-
-* **Why not use the PCM1808's `VREF` pin?** Even though the `PCM1808` has a \~2.5V `VREF` pin, the datasheet notes it is an unbuffered internal reference meant strictly for decoupling capacitors. Loading it with external op-amp bias resistors would degrade the ADC's noise floor, so building an isolated divider keeps the converter clean.
-
-### Gain Configuration & Channel Termination
-
-In the evening session, I finalized the feedback network and unused channel routing:
-
-* **Setting \~21 dB of Gain:** I configured Channel A as a non-inverting amplifier using a **10 kΩ feedback resistor** (`OUTA` to `INA-`) and a **1 kΩ resistor** in series with a **22 µF polarized capacitor** to `GND`. Placing the capacitor in series blocks DC current so the op-amp maintains a unity gain ($1\times$) for DC—keeping the output centered at 2.5V—while amplifying AC audio signals by $1 + \frac{10\text{ k}\Omega}{1\text{ k}\Omega} = 11\times$ (\~21 dB).
-
-* **Terminating Unused Channel B:** Because this is a mono microphone, Channel B on the `OPA1652` was left unused. Rather than leaving its pins floating—which can cause parasitic oscillations, excess current draw, and noise injection—I wired it as a stable unity-gain buffer by tying `INB+` (Pin 5) to `2.5V_BIAS` and shorting `INB-` (Pin 6) directly to `OUTB` (Pin 7).
+**Main Focus:** Analog front-end design, microphone biasing, gain configuration, and schematic verification.
 
 ---
 
-### Wrapping Up the Schematic
+## Overview
 
-With all blocks wired up, I organized the schematic layout from left to right and ran KiCad's **Electrical Rules Checker (ERC)** to catch any hidden connection mistakes before moving to PCB layout:
+Now that the STM32 and PCM1808 sections were mostly figured out, I moved on to what is arguably one of the most important parts of the microphone: the analog front-end.
 
-* **Unused Pin Flags:** I placed `No Connect` flags on all unused `STM32F401RBT6` GPIO pins so ERC wouldn't flag them as unintentional floating inputs.
+The 16mm electret condenser capsule produces a relatively weak signal, usually in the millivolt range. Feeding that directly into the ADC wouldn't be ideal, so I needed a low-noise amplification stage to bring the signal up to a more suitable level.
 
-* **Debugging `PWR_FLAG` & Power Conflicts:** Running ERC initially threw *"Input Power pin not driven by any Output Power pins"* errors on `VBUS`, `A_VBUS`, and `GND` (for `VSSA`), since KiCad doesn't treat passive USB connector pins as active power sources. I initially put `PWR_FLAG` symbols on the LDO outputs too, which caused *"Power output and Power output are connected"* conflicts—removing those from the regulator outputs and placing `PWR_FLAG` strictly on `VBUS`, `A_VBUS`, and `GND` cleared every power error.
+For this, I decided to use the **Texas Instruments OPA1652AIDGK**, a dual operational amplifier.
 
-* **Footprint Assignments:** ERC also flagged missing footprints on `U2` (`PCM1808`) and `U3` (`OPA1652`). I assigned the footprints to the ADC and chose the **`DGK8-M` (Maximum density)** `DGK8-M` variant too for the op-amp so the slightly longer pads make hand-soldering much easier.
+I spent this session working out the power connections, microphone biasing, virtual ground, and feedback network.
 
-### Datasheets
+## 1. Figuring Out the Correct Power Supply
 
-* https://www.ti.com/lit/ds/symlink/opa1652.pdf
+While going through the OPA1652 datasheet, I noticed an important detail that changed my initial power arrangement.
 
-* https://www.ti.com/lit/ds/symlink/pcm1808.pdf
+The OPA1652 requires a minimum supply voltage of **4.5V** and supports operation from 4.5V to 36V.
+
+Initially, I was planning to power the analog section directly from my `3.3V_ANALOG` rail. Obviously, that wouldn't work because it falls below the IC's minimum operating voltage.
+
+So, I changed the arrangement.
+
+I connected Pin 8 (`V+`) directly to the filtered `A_VBUS` 5V rail and connected Pin 4 (`V−`) to GND.
+
+This also means that the OPA1652 and the PCM1808 analog supply will use the same filtered 5V source.
+
+## 2. Powering the Microphone Capsule and Creating a Virtual Ground
+
+Since the entire analog circuit operates from a single 5V supply, I couldn't simply treat GND as the centre of the audio signal.
+
+An audio waveform normally swings both above and below its reference voltage. But with a 0V–5V single-supply circuit, the negative half of the waveform would get clipped.
+
+To avoid this, I needed to bias the audio signal around approximately **2.5V**.
+
+I built two separate networks for this.
+
+**A. Microphone Capsule Bias (`V_MIC`)**
+
+The 16mm electret capsule has a built-in JFET impedance converter that requires DC power to operate.
+
+For this, I filtered the `A_VBUS` supply through:
+
+- 1kΩ resistor
+- 47µF polarized electrolytic capacitor
+
+I then used a 2.2kΩ bias resistor to supply the microphone capsule.
+
+The idea was to keep the capsule's power supply reasonably clean and reduce the amount of USB-related noise reaching the microphone input.
+
+**B. Creating the 2.5V Virtual Ground (`2.5V_BIAS`)**
+
+For the audio signal itself, I created a mid-rail reference using two **10kΩ resistors** connected in series between `A_VBUS` and GND.
+
+This produces approximately 2.5V at their midpoint.
+
+I also added a 10µF capacitor to help stabilize and filter this reference.
+
+I actually made a small wiring mistake here initially: I accidentally connected the two resistors in parallel instead of series, which would have pulled the node directly towards 5V.
+
+After checking the connections, I corrected them into a proper voltage divider.
+
+**Why I didn't use the PCM1808's VREF pin**
+
+I also looked into using the PCM1808's internal `VREF` pin as the 2.5V reference.
+
+However, after checking the datasheet, I found that this pin is an unbuffered internal reference intended for decoupling, not for supplying external bias networks.
+
+Loading it with external resistors could affect the ADC's noise performance.
+
+So, I decided to keep the two circuits separate and generate my own `2.5V_BIAS` reference.
+
+## 3. Setting the Preamplifier Gain
+
+Once the biasing network was ready, I moved on to configuring the OPA1652 feedback network.
+
+I configured Channel A as a non-inverting amplifier.
+
+The feedback network consists of:
+
+- 10kΩ feedback resistor (`OUTA` to `INA-`).
+- 1kΩ resistor in series with a 22µF polarized capacitor to GND.
+
+This arrangement gives the amplifier a DC gain of approximately 1×, keeping its output centred around the 2.5V bias voltage.
+
+For AC audio signals, the capacitor effectively removes the resistor's DC-blocking effect, allowing the amplifier to operate with a gain of:
+
+\[
+A_v = 1+\frac{10k\Omega}{1k\Omega}=11
+\]
+
+That gives approximately **21dB of voltage gain**.
+
+I wanted to get enough amplification from the relatively weak microphone signal without unnecessarily complicating the circuit.
+
+## 4. What About the Unused Op-Amp Channel?
+
+Since this is a mono microphone, I only need one channel of the dual OPA1652.
+
+However, I didn't want to leave the second channel floating.
+
+Unused op-amp inputs can pick up noise and potentially cause unwanted oscillations or unstable behaviour.
+
+So, I configured Channel B as a unity-gain buffer:
+
+- `INB+` (Pin 5) connected to `2.5V_BIAS`.
+- `INB-` (Pin 6) connected directly to `OUTB` (Pin 7).
+
+This keeps the unused channel in a defined operating state instead of leaving its inputs disconnected.
+
+## 5. Wrapping Up the Schematic and Running ERC
+
+Once all the major circuit blocks were connected, I spent some time cleaning up the schematic in KiCad.
+
+I arranged the circuit from left to right so that the signal flow was easier to follow, starting from the microphone input and ending at the USB interface.
+
+I also ran KiCad's **Electrical Rules Checker (ERC)** to catch any remaining connection issues.
+
+It flagged a few things that I had to sort out.
+
+**Unused STM32 pins**
+
+I added `No Connect` flags to the unused STM32 GPIO pins so KiCad wouldn't treat them as accidentally floating connections.
+
+**Fixing PWR_FLAG errors**
+
+ERC initially complained that the `VBUS`, `A_VBUS`, and `GND` nets weren't being driven by any power output pins.
+
+This happened because KiCad treats the passive USB connector pins as passive connections rather than active power sources.
+
+I initially placed `PWR_FLAG` symbols on the LDO outputs as well, but that created another error because KiCad saw two power output pins connected together.
+
+After removing those extra flags and placing `PWR_FLAG` only on the appropriate supply nets (`VBUS`, `A_VBUS`, and `GND`), the power-related errors were cleared.
+
+**Footprint assignments**
+
+ERC and the schematic checks also reminded me that `U2` (PCM1808) and `U3` (OPA1652) still needed proper footprint assignments.
+
+I assigned the footprints to the ADC and selected the `DGK8-M` variant for the OPA1652, which has slightly longer pads and should make hand-soldering a little easier.
+
+## Datasheets
+
+- [OPA1652 Datasheet](https://www.ti.com/lit/ds/symlink/opa1652.pdf)
+- [PCM1808 Datasheet](https://www.ti.com/lit/ds/symlink/pcm1808.pdf)
+
+## Final Thoughts
+
+This was a pretty productive session. The analog front-end was finally taking shape, and I had the main power, biasing, amplification, and ADC connections in place.
+
+I also got the schematic organized and worked through the ERC errors, which means I'm much closer to moving into the actual PCB design.
+
+**Total Time Spent: 3 hours**
+
+---
 
 ![](https://fabricate.hackclub-assets.com/811e84c16a6eb7d562b5afd7f88b6512008a44b67ba6f0386388d03ea3abb1a1/image-png/Screenshot%20%283800%29.png)
 ![](https://fabricate.hackclub-assets.com/2b1d69d3367fcc22a9d69dbb7035d579d49d565c64bccd7e445bcd70af13692b/image-png/Screenshot%202026-12-05%20213858.png)
@@ -269,40 +564,109 @@ With all blocks wired up, I organized the schematic layout from left to right an
 
 # December 6, 2026: Assigning the Footprints
 
-**Date:** December 6, 2026
+**Date:** December 6, 2026 
+**Time Spent:** ~24 minutes.
 
-**Time spent:** ~0.4 hours.
+**Main Focus:** Footprint selection and preparing the schematic for PCB layout.
 
 ---
 
-### Overview
+## Overview
 
-My morning started with assigning the footprints to all the components in my KiCad schematic before moving into the layout editor. Since I plan to assemble this board myself with a soldering iron rather than using a stencil or hot air station or reflow oven ( i don't have them 🥲), every footprint choice was driven by **hand-solderability**.
+I started the day by going through the schematic and assigning footprints to the components.
 
-### SMD Passives & Polarized Tantalum Capacitors
+This might sound like a pretty straightforward task, but I had to be careful with my choices.
 
-For all standard resistors, ceramic decoupling capacitors, and the `FB1` ferrite bead (`600Ω @ 100 MHz`), I selected **0805 `HandSolder`** footprints (`R_0805_2012Metric_Pad1.20x1.40mm_HandSolder` and `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder`).
+Since I'll be assembling this PCB myself using a regular soldering iron (I don't have a stencil, hot-air station, or reflow oven 🥲), I wanted to avoid unnecessarily tiny components wherever possible.
 
-* **Why?** 0805 parts are large enough to grip comfortably with tweezers, and KiCad's `HandSolder` variants extend the copper pads slightly outward so my iron tip can easily heat both the pad and the component lead without causing tombstoning.
+My main priority was to make the board practical to assemble without compromising too much on the design.
 
-For the larger polarized capacitors (`10 µF`, `22 µF`, and `47 µF`), I wanted to keep the board fully surface-mount without dealing with bulky radial cans or tricky aluminum SMD electrolytics. Instead, I assigned **SMD Tantalum `HandSolder`** footprints (`CP_EIA-3528-21_Kemet-B_HandSolder`), which sit flat on wide rectangular pads just like oversized resistors.
+## 1. Choosing Footprints for SMD Passives
 
-### Crystal & Fixed IC Packages
+For the standard resistors, ceramic capacitors, and the ferrite bead (`FB1`), I decided to use **0805 HandSolder footprints**.
 
-* **12 MHz Crystal (`Y1`):** Rather than a tall through-hole crystal, I went with the 2-pin SMD **`Crystal_SMD_HC49-SD`** footprint. Its gull-wing leads stick out horizontally from the sides of the package, making them easy to solder by hand while keeping a low profile on the board.
-(*Earlier I had **`Crystal_SMD_HC49-SD_HandSoldering`** selected, but its solderpads were too big so i switched to **`Crystal_SMD_HC49-SD`.*** ) 
+Some of the footprints I selected were:
 
-* **Active ICs (`U1`, `U2`, `U3`):** The `STM32F401RBT6` (`LQFP-64_10x10mm_P0.5mm`), `PCM1808PWR` (`PCM1808:DGK8-M`), and `OPA1652AIDGK` (`OPA1652:DGK8-M`) have fixed physical lead pitches (`0.5 mm` and `0.65 mm`), so I assigned their exact standard packages and plan to drag-solder them using flux.
+- `R_0805_2012Metric_Pad1.20x1.40mm_HandSolder`
+- `C_0805_2012Metric_Pad1.18x1.45mm_HandSolder`
 
-### Connectors & Off-Board Wiring
+I went with 0805 because they're relatively comfortable to handle with tweezers and a regular soldering iron.
 
-Different connectors on the board serve very different mechanical roles, so I tailored each footprint accordingly:
+The HandSolder variants also have slightly extended copper pads, which should make it easier to heat the pads and component leads without struggling with very tight spacing.
 
-* **USB Input (`J1`):** Assigned a 4-pin right-angle shrouded **`JST_XH_S4B-XH-A-1_1x04_P2.50mm_Horizontal`** through-hole header. This lets me connect a pre-wired panel-mount USB-B jack cleanly and prevents accidentally plugging the cable in backwards.
+For the larger polarized capacitors (10µF, 22µF, and 47µF), I wanted to keep everything surface-mount rather than using bulky radial capacitors.
 
-* **ST-Link V2 Programming (`J2`):** Since I will only flash the STM32 firmware once or twice during setup, I didn't want permanent through-hole pins sticking off the board. I assigned an unpopulated SMD footprint (**`PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left`**) so I can simply tin the pads and hold Dupont jumper tips against them during flashing.
+I therefore selected SMD tantalum capacitor footprints with HandSolder variants:
 
-* **Microphone Capsule Pads (`J3`):** Assigned **`SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm`**. The wide 4.6 mm hole spacing prevents solder bridges between `M+` and `M-`, while the extra unplated strain-relief holes let me loop the capsule wires through the PCB so tugging on them won't rip the copper pads off.
+`CP_EIA-3528-21_Kemet-B_HandSolder`
+
+These have larger rectangular pads, making them easier to work with during manual assembly.
+
+## 2. Crystal and Main IC Packages
+
+**12 MHz Crystal (`Y1`)**
+
+Initially, I selected the `Crystal_SMD_HC49-SD_HandSoldering` footprint.
+
+However, after looking at the actual pad dimensions, I felt that the solder pads were unnecessarily large for my board.
+
+So, I switched to the standard `Crystal_SMD_HC49-SD` footprint instead.
+
+It still has exposed leads on both sides, making it reasonably manageable to solder by hand while keeping the component relatively low-profile.
+
+**Main ICs (`U1`, `U2`, and `U3`)**
+
+For the active components, I assigned their respective package footprints:
+
+- `STM32F401RBT6` — `LQFP-64_10x10mm_P0.5mm`
+- `PCM1808PWR` — `PCM1808:DGK8-M`
+- `OPA1652AIDGK` — `OPA1652:DGK8-M`
+
+These packages have fixed lead pitches of 0.5mm and 0.65mm, so I'll need to be a little more careful when soldering them.
+
+My plan is to use flux and drag-soldering for the fine-pitch ICs.
+
+## 3. Selecting Connectors and Off-Board Connections
+
+I also went through the connectors because not every connection on the board serves the same purpose.
+
+**USB Input (`J1`)**
+
+For the USB input, I assigned a 4-pin right-angle JST-XH through-hole header:
+
+`JST_XH_S4B-XH-A-1_1x04_P2.50mm_Horizontal`
+
+This will connect to a pre-wired panel-mount USB-B jack.
+
+I chose this arrangement to keep the external USB connection flexible while ensuring the connector is properly oriented.
+
+**ST-Link V2 Programming (`J2`)**
+
+I didn't want a permanent programming header taking up unnecessary space on the board, especially since I'll only need to flash the STM32 occasionally.
+
+Instead, I selected an unpopulated SMD footprint:
+
+`PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left`
+
+The idea is to tin the exposed pads and temporarily hold Dupont jumper wires against them when programming the board.
+
+**Microphone Capsule Connection (`J3`)**
+
+For the microphone capsule, I selected:
+
+`SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm`
+
+The 4.6mm spacing gives me enough room between the two connections, while the additional unplated strain-relief holes allow me to loop the microphone wires through the PCB.
+
+This should help prevent accidental tugs from pulling the wires directly off the solder pads.
+
+## Final Thoughts
+
+With the footprints assigned, the schematic was finally ready to be brought into KiCad's PCB Editor.
+
+I tried to make every footprint choice with the actual assembly process in mind. There's no point designing a compact PCB if I can't realistically solder the components onto it myself!
+
+**Total Time Spent: 24 minutes**
 
 ---
 
@@ -313,40 +677,102 @@ Different connectors on the board serve very different mechanical roles, so I ta
 # December 7, 2026: PCB Outline & Footprint Re-assignment
 
 **Date:** December 7, 2026
+**Time Spent:** ~1 hour 42 minutes.
 
-**Time spent:** ~1.7 hours.
+**Main Focus:** PCB dimensions, mounting holes, footprint corrections, and configuring the 4-layer stackup.
 
 ---
 
-### Overview
+## Overview
 
-Few late night work, defining the exact physical board outline on KiCad's `Edge.Cuts` layer so the PCB drops directly into my existing USB microphone housing, fixing two IC footprint mismatches, and configuring a 4-layer PCB stackup to keep the audio signal path clean inside the tight enclosure. Oh, also added 2 mounting holes!
+I spent some time working on the physical structure of the PCB today.
 
-### Shaping the Board Outline & Screw Notches
+Before getting too deep into component placement and routing, I wanted to make sure the board would actually fit inside the microphone enclosure.
 
-Using digital caliper measurements of the microphone chassis, I drew a custom **trapezoidal board outline** (`35.9 mm` top width tapering down to `32.9 mm` bottom width over a `45.3 mm` length).
+I also caught a couple of footprint mismatches after importing the schematic into the PCB Editor, so I fixed those before moving forward.
 
-* **Why?** The microphone body tapers slightly toward the base, so a standard rectangular PCB wouldn't slide all the way into the internal mounting rails.
+I decided to switch the design from a 2-layer to a **4-layer PCB**.
 
-Next, I cut two semi-circular side notches into the tapered edges `21.6 mm` down from the top edge for the housing screws.
+## 1. Drawing the PCB Outline
 
-* **Why?** Because the screw centers sit right on the outer edges of the trapezoid, full circular drill holes would have broken through the board perimeter. Measuring the screw hardware showed a `3.2 mm` shaft and a `3.9 mm` head—by cutting inward edge notches instead of oversized holes, the screw heads act as a flange to clamp the PCB securely against the chassis.
+Using measurements from a digital caliper, I started drawing the board outline on KiCad's `Edge.Cuts` layer.
 
-### Re-assigning Mismatched IC Footprints
+The microphone enclosure isn't perfectly rectangular. It tapers slightly towards the bottom, so I needed a custom trapezoidal PCB rather than a standard rectangular one.
 
-When I imported my schematic into the PCB editor, I noticed that two of my main audio ICs had imported with the wrong physical pin counts:
+The dimensions I settled on were:
 
-* **`PCM1808PWR` (`U2`):** Imported as an 8-pin package instead of its 14-pin body. I cleared the default library filter and re-assigned it to **`Package_SO:TSSOP-14_4.4x5mm_P0.65mm`**.
+- Top width: 35.9mm
+- Bottom width: 32.9mm
+- Length: 45.3mm
 
-* **`OPA1652AIDGK` (`U3`):** Imported as a 4-pin symbol footprint instead of an 8-pin op-amp. I re-assigned it to **`Package_SO:VSSOP-8_3x3mm_P0.65mm`** (MSOP-8).
+I also needed to account for the two mounting screws inside the housing.
 
-* **Why?** Both parts had defaulted to generic library footprints with mismatched pin counts, which would have prevented proper routing and made it impossible to solder the actual chips onto the finished board.
+The screw centres sit very close to the outer edges of the PCB. Creating normal circular drill holes would have meant cutting through the board's perimeter.
 
-### Switching to a 4-Layer PCB Stackup
+So, instead of using full circular holes, I created two semicircular side notches approximately 21.6mm down from the top edge.
 
-Finally, I updated the Board Setup in KiCad from 2 copper layers to a **4-layer stackup** (`F.Cu` Signal, `In1.Cu` GND Plane, `In2.Cu` Power Plane, `B.Cu` Signal).
+I measured the screw hardware as well:
 
-* **Why?** Fitting high-speed digital clocks (USB and I²S) alongside a low-level analog microphone preamp inside a compact `35.9 mm × 45.3 mm` footprint on a 2-layer board would slice up the ground pour and risk digital switching noise bleeding into the audio floor. Moving `GND` and power (`3.3V` / `A_VBUS`) onto dedicated internal planes gives much better noise shielding and frees up both outer layers for cleaner component placement and routing.
+- Screw shaft: 3.2mm
+- Screw head: 3.9mm
+
+The idea is to let the screw heads overlap the notched edges and hold the PCB securely against the microphone chassis.
+
+## 2. Fixing Two Incorrect IC Footprints
+
+After importing the schematic into the PCB Editor, I noticed that two of the main IC footprints didn't match the actual components.
+
+This was something I wanted to fix before starting placement or routing.
+
+**PCM1808PWR (`U2`)**
+
+The PCM1808 had been imported with an 8-pin footprint, even though the actual component uses a 14-pin package.
+
+I removed the incorrect assignment and replaced it with:
+
+`Package_SO:TSSOP-14_4.4x5mm_P0.65mm`
+
+**OPA1652AIDGK (`U3`)**
+
+The OPA1652 had also imported incorrectly, showing a 4-pin footprint instead of its actual 8-pin package.
+
+I changed it to:
+
+`Package_SO:VSSOP-8_3x3mm_P0.65mm`
+
+These mismatches would have caused major problems during PCB routing and, more importantly, the actual components wouldn't have matched the pads on the finished board.
+
+Catching them now saved me from a much bigger headache later.
+
+## 3. Switching to a 4-Layer PCB
+
+One of the bigger changes I made today was upgrading the board from a 2-layer design to a **4-layer stackup**.
+
+The new arrangement is:
+- F.Cu : Top signal layer
+- In1.Cu : Dedicated GND plane
+- In2.Cu : Power plane
+- B.Cu : Bottom signal layer
+
+The reason behind this decision was the amount of digital and analog circuitry I needed to fit into a relatively small space.
+
+The board has sensitive microphone audio signals, high-speed USB connections, I²S clock lines, and multiple power rails.
+
+Trying to fit everything onto two copper layers would make routing much more difficult and could force me to compromise on the ground return paths.
+
+With two additional internal layers, I can keep a more continuous ground reference, distribute power more cleanly, and use the outer layers for component connections and signal routing.
+
+I also wanted to keep the analog and digital sections physically separated as much as possible.
+
+## Final Thoughts
+
+The physical PCB outline is now defined, the mounting notches are in place, and the two incorrect IC footprints have been fixed.
+
+Moving to four layers also gives me more flexibility when it comes to separating the different sections of the circuit.
+
+With the basic board structure ready, I could finally start focusing on the actual component placement.
+
+**Total Time Spent: 1 hour 42 minutes**
 
 ---
 
@@ -358,31 +784,76 @@ Finally, I updated the Board Setup in KiCad from 2 copper layers to a **4-layer 
 
 # December 7, 2026: Layout management
 
-**Date:** December 7, 2026 (entry 3)
+**Date:** December 7, 2026
+**Time Spent:** ~4 hours.
 
-**Time spent:** ~4 hours
+**Main Focus:** Initial component placement, power section layout, STM32 placement, and clock circuit positioning.
 
 ---
 
-### Overview
+## Overview
 
-Lets work on PCB layout phase for my project, focusing on getting the foundational power and digital blocks placed cleanly before touching the sensitive analog audio section. I finalized the power input layout, swapped out a bulky crystal footprint, and locked in the placement for the `STM32F401RBT6` along with its decoupling capacitors and clock circuit.
+Finally started working on the actual PCB layout!
 
-### Power Input Section & Switching to an SMD Crystal
+Rather than immediately trying to route everything, I decided to focus on getting the main components and circuit blocks into their proper positions first.
 
-I started by organizing the USB and power regulation section (`J1`, `U4`, `U5`, `U6`, and their filter capacitors) along the bottom edge of the board. Keeping the power domain isolated at the bottom gives me a clean separation from the analog audio circuitry that will eventually sit at the top.
+Since this is a mixed-signal audio board, I wanted to establish a clear separation between the power section, digital circuitry, and sensitive analog components.
 
-While laying out the clock circuit for the STM32, I ran into a physical space issue: the original HC-49 through-hole crystal (`Y1`) was massive and crowded the mounting holes on my compact 35.9 mm × 45.3 mm board. 
+I also ran into a small space issue with the original crystal footprint, which forced me to make a change during placement.
 
-* **Why I changed it:** I swapped the schematic symbol to `Crystal_GND23_Small`. Switching to a low-profile SMD package freed up critical board real estate, i wanted to put the crystal and its two `12pF` load capacitors (`C15`, `C16`) right next to the STM32's `PH0`/`PH1` oscillator pins to keep the clock loop short and noise-free but it came with some compromises😭(couldnt achieve what I wanted, will look into it later)
+## 1. Positioning the USB and Power Section
 
-### STM32 Orientation & Decoupling Placement
+I started with the USB input and power regulation components.
 
-Next, I focused on placing the `STM32F401RBT6` (`U1`) in the center of the board and surrounding it with its decoupling capacitors.
+I placed `J1`, `U4`, `U5`, `U6`, and their associated filtering capacitors along the bottom edge of the PCB.
 
-I debated rotating the STM32 45 degrees into a diamond orientation to give the crystal extra clearance from the left mounting hole (`H1`). However, I decided to **keep the MCU orthogonal (0-degree rotation)**.
+The idea was to keep the power input and regulation circuitry together in one area instead of spreading them across the board.
 
-* **Why?** Rotating a QFP package 45 degrees increases its X/Y bounding box, which would crowd both mounting holes and force all my USB, power, and I²S traces into awkward diagonal paths. Keeping it square allows traces to run cleanly to their respective board zones while leaving plenty of room to place each `100nF` decoupling capacitor within 1–2 mm of its `VDD`/`VDDA` pin cluster.
+This also gave me a clearer separation between the power section at the bottom and the analog audio circuitry that would eventually occupy the upper part of the PCB.
+
+## 2. Changing the Crystal Footprint
+
+While placing the STM32 clock circuit, I ran into a problem with the original HC-49 crystal footprint.
+
+It was simply too bulky for the available space.
+
+The crystal was taking up room near the mounting holes on my compact 35.9mm × 45.3mm PCB, and I couldn't position it where I originally wanted.
+
+So, I decided to switch the schematic symbol to `Crystal_GND23_Small` and move towards a smaller SMD crystal package.
+
+My original plan was to place the crystal and its two 12pF load capacitors (`C15` and `C16`) as close as possible to the STM32's `PH0` and `PH1` oscillator pins.
+
+Unfortunately, I couldn't get the exact placement I wanted because of the limited space around the mounting hole.
+
+It's something I'll need to revisit later. 😭
+
+## 3. Positioning the STM32 and Its Decoupling Capacitors
+
+Next, I focused on the STM32F401RBT6 (`U1`).
+
+I placed it roughly in the centre of the PCB and started arranging its decoupling capacitors around the supply pins.
+
+I briefly considered rotating the MCU by 45 degrees into a diamond orientation to create more room for the crystal near the left mounting hole (`H1`).
+
+However, after looking at the surrounding components and connection paths, I decided to keep the STM32 at **0-degree rotation**.
+
+Rotating a QFP package like this increases its X/Y bounding box, which would have made the surrounding area more crowded.
+
+It would also have made the USB, power, and I²S connections harder to organize.
+
+Keeping the MCU in its normal orientation gives me cleaner routing directions and makes it easier to position the decoupling capacitors close to their respective supply pins.
+
+I specifically wanted the 100nF bypass capacitors to sit within approximately 1–2mm of their corresponding `VDD`/`VDDA` pin clusters.
+
+## Final Thoughts
+
+This session was mostly about getting the foundation of the PCB layout right.
+
+The power section is positioned, the STM32 is in place, and I've started organizing its supporting components.
+
+The crystal placement still needs some work, but I decided not to force a layout that would create even more problems later.
+
+**Total Time Spent: 4 hours**
 
 ---
 
@@ -391,41 +862,104 @@ I debated rotating the STM32 45 degrees into a diamond orientation to give the c
 
 **Total time spent: 4h**
 
-# December 8, 2026: PCB Editor work
+# December 8, 2026: PCB Component Placement and Layout Refinement
 
 **Date:** December 8, 2026
+**Time Spent:** ~5 hours.
 
-**Time spent:** ~5 hours
+**Main Focus:** Component placement, analog/digital separation, test points, and preparing the board for routing.
 
----
+----
 
-### Overview
+## Overview
 
-Today's focus was transitioning from the schematic into the PCB Editor to complete the full initial component placement layout for the project. While the board still needs some fine-tuning before I move on to full trace routing, getting every block positioned strategically sets the foundation for clean signal integrity and easy debugging later on.
+Today I spent most of my time in KiCad's PCB Editor, working on the initial placement of all the components.
 
-### Partitioning Analog and Digital Domains
+The schematic was already done, so the main challenge now was figuring out where everything should physically go on the board.
 
-When laying out a mixed-signal board like this, the biggest challenge is keeping high-speed digital switching noise out of the sensitive analog audio path. To solve this, I physically partitioned the board into distinct zones:
+Since this is a compact mixed-signal microphone PCB, placement matters quite a bit. I wanted to avoid putting sensitive analog circuitry too close to the noisy digital components.
 
-* **Upper Section (Analog & ADC):** I grouped the microphone input stage, op-amp conditioning, and the `PCM1808PWR` ADC together near the top of the board. Keeping these components tightly clustered minimizes the length of sensitive analog traces, reducing the chance of picking up electromagnetic interference (EMI) or parasitic noise.
+After several adjustments, I managed to get the initial placement of all the major components completed.
 
-* **Lower Section (Digital & USB):** I placed the `STM32F401RBT6` microcontroller in the centre and the USB interface toward the bottom. Isolating the digital logic and clock lines away from the analog front-end prevents high-frequency switching noise from coupling into the audio signal before it gets digitized.
+## 1. Separating the Analog and Digital Sections
 
-### Designing for Practical Debugging (`TP1` & `TP2`)
+One of my main priorities was creating separate physical areas for the analog and digital circuitry.
 
-During placement, I also thought ahead to hardware bring-up and troubleshooting. Instead of cluttering the board with unnecessary test points, I narrowed my ground references down to just two dedicated test points: **`TP1`** and **`TP2`**, both tied directly to the `GND` net.
+I divided the PCB into two main sections.
 
-* **Why?** Having two strategically spaced ground points makes probing rails and signals with a multimeter or oscilloscope significantly easier without stretching ground leads across active traces. I placed `TP1` near the upper analog/ADC section and `TP2` near the lower STM32 section, ensuring both sit in open, accessible spots away from tight component courtyards and mounting holes.
+**Upper Section — Analog Front-End and ADC**
 
-### Next Steps & Layout Tuning
+I grouped the microphone input, OPA1652 preamplifier, and PCM1808 ADC towards the upper section of the board.
 
-Even though the full component placement is now on the board, a few areas still need fine-tuning before I commit to routing:
+These components are responsible for handling the weak analog microphone signal, so I wanted their connections to be as short and direct as possible.
 
-1. **Decoupling Capacitor Proximity:** Double-checking that all bypass capacitors sit as close as physically possible to their respective pins
+Keeping them close together should help reduce unwanted interference and noise pickup along the sensitive audio path.
 
-2. **Courtyard & Clearance Checks:** Tweaking tight component spacing around connectors and test points so copper zone fills (`GND` planes) flow cleanly without creating isolated copper islands.
+**Lower Section — Digital Circuitry and USB**
 
-3. **Trace Routing Prep:** Adjusting the orientation of the `STM32` and `PCM1808` slightly if needed to untangle the I²S data and clock ratsnest lines (`SCKI`, `LRCK`, `BCK`, and `DOUT`).
+For the digital section, I placed the STM32F401RBT6 roughly in the centre of the board and kept the USB interface towards the bottom.
+
+This arrangement gives the digital components their own area and helps keep the faster switching signals away from the microphone's analog front-end.
+
+The STM32 handles the USB and I²S communication, so keeping its connections organized was also important for the upcoming routing stage.
+
+## 2. Adding Test Points for Debugging
+
+While placing components, I also started thinking about how I would actually test the board once it gets manufactured.
+
+I didn't want to fill the PCB with unnecessary test points, especially with the limited space available.
+
+Instead, I decided to add two dedicated ground test points:
+
+- `TP1` — Near the upper analog/ADC section.
+- `TP2` — Near the lower STM32 section.
+
+Both are connected directly to the `GND` net.
+
+Having two accessible ground references in different parts of the board should make it easier to probe power rails and signals using a multimeter or oscilloscope.
+
+It also means I won't have to stretch a long ground lead across the PCB every time I want to check something.
+
+## 3. What Still Needs Attention?
+
+Although the initial component placement is complete, I still have a few things to review before starting the final routing.
+
+**Decoupling Capacitors**
+
+I need to double-check that every bypass capacitor is positioned as close as physically possible to its corresponding IC power pin.
+
+This is especially important for the STM32 and the ADC.
+
+**Clearance and Courtyard Checks**
+
+Some of the components are quite close together because of the limited board dimensions.
+
+I'll need to check their courtyards, connector spacing, test point accessibility, and mounting hole clearances.
+
+I also need to make sure the copper zones can fill properly without leaving unwanted isolated islands.
+
+**Preparing the I²S Connections**
+
+The STM32 and PCM1808 may still need slight orientation adjustments to make the I²S connections easier to route.
+
+The main signals I'll be dealing with are:
+
+- `SCKI`
+- `LRCK`
+- `BCK`
+- `DOUT`
+
+I want to avoid unnecessary routing detours, especially around the fine-pitch IC pins.
+
+## Final Thoughts
+
+Getting all the components placed on the board was a pretty satisfying milestone.
+
+The analog, digital, and power sections now have their own general areas, and I have a much clearer idea of how the traces will run.
+
+There are still a few small placement adjustments to make, but the board is finally starting to look like an actual microphone PCB rather than just a schematic brought into the editor.
+
+**Total Time Spent: 5 hours**
 
 ---
 
@@ -434,51 +968,206 @@ Even though the full component placement is now on the board, a few areas still 
 
 **Total time spent: 5h**
 
-# December 9, 2026: Finished Routing everything
+# December 9, 2026: Completing the PCB Routing
 
-**Date:** December 9, 202 (entry 3)
+**Date:** December 9, 2026 
+**Time Spent:** ~7 hours or more.
 
-**Time spent:** ~7 hours.
+**Main Focus:** Full 4-layer PCB routing, analog/digital signal separation, power distribution, ground stitching, and Design Rules Checker (DRC).
+
+---
+
+## Overview
+
+Today was a pretty big milestone for the project because I finally managed to route the entire 4-layer PCB!
+
+I spent most of the session connecting the components, organizing the power distribution, and making sure the sensitive analog audio signals stayed away from the faster digital connections.
+
+I also ran KiCad's Design Rules Checker (DRC) towards the end to catch any layout issues before considering the board ready for fabrication.
+
+There were a few things to fix along the way, but overall, this was one of the most productive sessions so far.
+
+## 1. Setting Up Net Classes and the 4-Layer Routing Strategy
+
+Before starting the actual routing, I spent some time organizing the net classes and confirming the layer assignments.
+
+I created two main net classes to keep the routing consistent.
+
+**Default Net Class**
+
+- Track width: 0.2mm
+- Via diameter: 0.6mm
+- Via drill: 0.3mm
+
+This class handles the majority of the signal connections.
+
+**Power Net Class**
+
+- Track width: 0.5mm
+
+I used this for the main power rails, including `VBUS`, `A_VBUS`, `3.3V_ANALOG`, and `3.3V_DIGITAL`.
+
+The wider power traces should help reduce resistance and voltage drop, while the smaller signal traces give me enough flexibility to escape the fine-pitch pins on the STM32 and PCM1808.
+
+For particularly tight IC pin connections, I also used 0.15mm traces where necessary.
+
+## 2. Routing the Analog Audio Section First
+
+I decided to start with the analog audio connections rather than routing the digital signals first.
+
+The main signal path runs from the microphone capsule connector (`J3`), through the OPA1652 preamplifier (`U3`), and then through the RC anti-aliasing filter formed by:
+
+- `C26`
+- `R3`
+- `C25`
+
+From there, the signal goes directly into the PCM1808's `VINL` input.
+
+I routed this section on the top copper layer (`F.Cu`), keeping the connections as short and direct as possible.
+
+**Why I started with the analog section**
+
+The microphone signal is relatively weak compared to the digital switching signals elsewhere on the board.
+
+I didn't want fast clock transitions from the STM32 coupling into the analog signal path and increasing the noise floor.
+
+Routing the analog section first allowed me to prioritize the quieter part of the PCB and give it the most direct paths without unnecessary vias.
+
+I also paid attention to the `VREF` and `2.5V_BIAS` connections.
+
+Rather than creating large copper pours for these reference signals, I kept them as short local traces with widths around 0.20mm–0.30mm.
+
+Their decoupling capacitors were also placed close to the corresponding IC pins, with nearby ground vias to provide short return paths.
+
+## 3. Routing the Digital I²S Connections
+
+Once the analog section was in place, I moved on to the digital connections between the PCM1808 and STM32.
+
+The main I²S signals are:
+
+- `SCKI`
+- `BCK`
+- `LRCK`
+- `DOUT`
+
+I routed these through their respective **47Ω series damping resistors (`R4`–`R7`)** before connecting them to the STM32.
+
+I also routed the SWD programming connections and the reset line (`NRST`).
+
+For the reset connection, I made sure that it passes through its 100nF filter capacitor (`C14`) near STM32 Pin 7 before reaching the programming header (`J2`).
+
+This completed the main digital communication and programming connections between the two ICs.
+
+## 4. Creating Separate Power Zones
+
+Next, I worked on the power distribution layer (`In2.Cu`).
+
+Instead of routing every power connection as an individual thin trace, I decided to use separate copper zones for the main power rails.
+
+I created dedicated zones for:
+
+- `VBUS`
+- `3.3V_ANALOG`
+- `3.3V_DIGITAL`
+
+I configured a minimum zone width of 0.30mm and a thermal spoke width of 0.50mm to help maintain clean copper connections.
+
+The idea behind this arrangement was to distribute power through larger copper areas rather than relying entirely on narrow traces.
+
+I also wanted to keep the analog and digital power domains separated so that switching activity on the digital supply wouldn't unnecessarily affect the analog section.
+
+There was one exception: `3.3V_ANALOG` only needed to reach a single STM32 pin in this particular layout, so I used a direct 0.50mm trace instead of creating another unnecessary copper zone connection.
+
+## 5. Ground Plane and Stitching Vias
+
+For the second internal layer (`In1.Cu`), I kept a single continuous GND plane.
+
+I deliberately avoided splitting the ground plane into separate analog and digital sections because I wanted to maintain a continuous reference and return path for the signals.
+
+To improve the ground connections across the board, I added stitching vias along the boundary between the analog and digital sections.
+
+The vias use:
+
+- Diameter: 0.6mm
+- Drill: 0.3mm
+- Spacing: Approximately 3mm
+
+I also added local ground vias near the decoupling capacitors to keep their ground connections short.
+
+The idea was to maintain a low-impedance return path while improving the overall grounding arrangement.
+
+## 6. Running DRC and Fixing the Issues
+
+Once the main routing was complete, I ran KiCad's Design Rules Checker.
+
+As expected, it found a few issues that needed attention.
+
+Nothing too unusual, but I wanted to clear them before moving any further.
+
+**Issue 1 — Unassigned Ground Layer**
+
+During an earlier copper zone setup, I had forgotten to assign the second internal layer (`In1.Cu`) to the `GND` net.
+
+Because of this, DRC flagged some of the ground vias with warnings such as:
+
+`Via is not connected or connected on only one layer`
+
+After checking the zone settings, I assigned `GND` correctly to `In1.Cu` and refilled the copper zones using the `B` shortcut.
+
+That connected the previously isolated ground vias to the plane.
+
+**Issue 2 — Board Edge and Silkscreen Violations**
+
+DRC also caught a clearance issue near one of the capacitors.
+
+`C26` Pad 1 was only 0.34mm away from the `Edge.Cuts` boundary, while my configured minimum clearance was 0.50mm.
+
+I moved the capacitor slightly inward to resolve this.
+
+There was also a silkscreen issue.
+
+Some of the reference designator text was set to 0.70mm height, which was below my 0.80mm design rule minimum.
+
+Instead of adjusting each reference individually, I bulk-edited the reference text to:
+
+- Text height: 0.80mm
+- Stroke thickness: 0.12mm
+
+This brought the silkscreen settings in line with my design rules.
+
+**Issue 3 — Isolated Copper Islands**
+
+Finally, I noticed that the ground zones on the top copper layer (`F.Cu`) were leaving behind a few small disconnected copper areas.
+
+These isolated copper pockets weren't connected to the main ground network and could potentially behave like unwanted antennas.
+
+Since the internal `In1.Cu` layer already provides a continuous ground plane, I enabled **Remove islands: Always** for the `F.Cu` ground zone.
+
+After refilling the zones, those isolated copper sections were removed.
+
+## Final Thoughts
+
+After several hours of routing and fixing DRC issues, the entire PCB is finally connected!
+
+The analog audio path, digital I²S connections, power distribution, and ground plane are all in place.
+
+I also managed to resolve the issues found during the final DRC pass, including the incorrectly assigned ground layer, edge clearance, silkscreen sizing, and isolated copper islands.
+
+This is a pretty exciting milestone for me. What started as an idea for a custom USB microphone is now a fully routed 4-layer PCB design.
+
+There is still more work ahead before I can call the project finished, but getting the routing done is a huge step forward.
+
+**Total Time Spent: 7 hours**
 
 ---
 
-### Overview
+# Project Progress Summary
 
-Today's focus was routing the entire 4-layer PCB—carefully separating sensitive analog audio paths, high-speed digital/I²S lines, and power distribution—and running the Design Rules Checker (DRC) to catch layout issues before fabrication. Across two work sessions (an evening setup/DRC pass a 5-hour main routing session)
+The Prograde Microphone has progressed from initial enclosure measurements to a fully routed 4-layer PCB design.
 
-### Setting Up Net Classes and Layer Strategy
+**Current milestone:** Full 4-layer PCB routing completed.
 
-Before laying down traces, I organized the board's routing rules and 4-layer stackup (`F.Cu` signal, `In1.Cu` ground plane, `In2.Cu` power plane, and `B.Cu` signal/bottom passives) to prevent digital switching noise from bleeding into the microphone's analog audio path.
-
-* **Net Classes:** I kept the net structure clean with two main classes: `Default` (`0.20 mm` track width, `0.6 mm` via / `0.3 mm` drill) for signal lines, and a dedicated `Power` net class (`0.50 mm` track width) for rails like `VBUS`, `A_VBUS`, `3.3V_ANALOG`, and `3.3V_DIGITAL`.
-* **Why?** Giving power traces a wider `0.50 mm` path lowers trace resistance and voltage drop under load, while keeping signal traces at `0.20 mm` (or `0.15 mm` for tight IC pin escapes) allows clean routing around fine-pitch pins on the `STM32F401RBT6` (`U1`) and `PCM1808` (`U2`).
-
-### Routing Analog Audio First
-
-I started routing on the top signal layer (`F.Cu`) with the analog audio chain—from the microphone input (`J3`), through the `OPA1652` op-amp stage (`U3`) and its RC anti-aliasing filter (`C26`, `R3`, `C25`), directly into the `PCM1808`'s `VINL` input.
-
-* **Why?** Sensitive low-level audio signals and reference nodes (`VREF` and `2.5V_BIAS`) are vulnerable to crosstalk from fast digital clocks. By routing the analog section first on the quieter left/upper area of the board, I gave it the shortest, most direct path on `F.Cu` without needing vias, keeping it well away from the STM32's digital pins.
-* I also kept `VREF` and `2.5V_BIAS` as short, local `0.20 mm–0.30 mm` traces rather than wide pours, placing their decoupling capacitors right next to the IC pins with immediate ground vias to keep the voltage references stable and low-impedance.
-
-### Digital I²S Signals & Power Plane Zones
-
-Once the analog paths were locked in, I routed the digital I²S lines (`SCKI`, `BCK`, `LRCK`, `DOUT`) through their `47 Ω` series damping resistors (`R4`–`R7`) to the STM32, along with the SWD debug lines and `NRST` (making sure `NRST` hits its `100 nF` filter capacitor `C14` right at STM32 pin 7 before heading to the header `J2`).
-
-For power distribution on the third layer (`In2.Cu`), instead of snaking thin power lines across the board, I poured separate copper zones for `VBUS`, `3.3V_ANALOG`, and `3.3V_DIGITAL` (using a `0.30 mm` minimum width and `0.50 mm` thermal spoke width so KiCad could pour cleanly without thin copper slivers).
-
-* **Why?** Using separate power polygons on `In2.Cu` gives each rail a low-impedance copper sheet while physically isolating noisy digital switching (`3.3V_DIGITAL`) from the analog supply (`3.3V_ANALOG`). Where `3.3V_ANALOG` only needed to reach a single pin on the STM32, I used a direct `0.50 mm` trace rather than creating unnecessary zone clutter.
-
-### Ground Stitching & DRC Troubleshooting
-
-To give every signal a continuous, low-inductance return path, I kept the second layer (`In1.Cu`) as one unified `GND` plane rather than splitting it, and placed `0.6 mm / 0.3 mm` through-hole stitching vias spaced `3 mm` apart along the boundary between the digital and analog sections (plus local `GND` vias right beside every decoupling capacitor).
-
-Running the Design Rules Checker caught a few subtle configuration issues that were quick to diagnose and fix:
-
-1. **Unassigned 2nd Layer (`In1.Cu`) Net:** During an earlier copper pour, I forgot to assign `In1.Cu` to the `GND` net, which caused DRC to flag unconnected `GND` vias (`Via is not connected or connected on only one layer`). Assigning the zone properly to `GND` and refilling (`B`) tied all the return vias into the ground plane.
-2. **Board Edge & Silkscreen Violations:** DRC flagged `C26` Pad 1 at `0.34 mm` from `Edge.Cuts` (below the `0.50 mm` minimum), so I nudged `C26` slightly inward. It also flagged silkscreen reference text at `0.70 mm` height against the `0.80 mm` design rule minimum, which I resolved by bulk-editing reference designators to `0.80 mm` height with a `0.12 mm` stroke thickness.
-3. **Floating Copper Islands:** On `F.Cu`, the ground pour left behind small disconnected copper pockets (`Isolated copper fill` warnings). Since floating copper can act like an antenna and couple noise, and `In1.Cu` already provides a solid ground plane, I enabled **Remove islands: Always** on the `F.Cu` zone to clean them up.
-
----
+**Next stage:** Final design review and preparation for PCB fabrication and hardware assembly.
 
 ![](https://fabricate.hackclub-assets.com/7277bef9d260ba0a2793edff916dc8c1943a532704aeeaba4e6954b2fb1807b1/image-png/Screenshot%202026-12-09%20162200.png)
 ![](https://fabricate.hackclub-assets.com/0d762014edf2e18f3a5efe32fc1d0c0306b16416411de79aba07a2cd9505f3e5/image-png/Screenshot%202026-12-09%20162207.png)
