@@ -3,7 +3,7 @@ title: "Prograde Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "24h 18m"
+total_time: "31h 18m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -433,3 +433,60 @@ Even though the full component placement is now on the board, a few areas still 
 ![](https://fabricate.hackclub-assets.com/4c93d9b58fc73d1df8530f0d1bf8c015e73e13eae92ed2f4de6504ccf62a11d4/image-png/Screenshot%202026-12-08%20185413.png)
 
 **Total time spent: 5h**
+
+# December 9, 2026: Finished Routing everything
+
+**Date:** December 9, 202 (entry 3)
+
+**Time spent:** ~7 hours.
+
+---
+
+### Overview
+
+Today's focus was routing the entire 4-layer PCB—carefully separating sensitive analog audio paths, high-speed digital/I²S lines, and power distribution—and running the Design Rules Checker (DRC) to catch layout issues before fabrication. Across two work sessions (an evening setup/DRC pass a 5-hour main routing session)
+
+### Setting Up Net Classes and Layer Strategy
+
+Before laying down traces, I organized the board's routing rules and 4-layer stackup (`F.Cu` signal, `In1.Cu` ground plane, `In2.Cu` power plane, and `B.Cu` signal/bottom passives) to prevent digital switching noise from bleeding into the microphone's analog audio path.
+
+* **Net Classes:** I kept the net structure clean with two main classes: `Default` (`0.20 mm` track width, `0.6 mm` via / `0.3 mm` drill) for signal lines, and a dedicated `Power` net class (`0.50 mm` track width) for rails like `VBUS`, `A_VBUS`, `3.3V_ANALOG`, and `3.3V_DIGITAL`.
+* **Why?** Giving power traces a wider `0.50 mm` path lowers trace resistance and voltage drop under load, while keeping signal traces at `0.20 mm` (or `0.15 mm` for tight IC pin escapes) allows clean routing around fine-pitch pins on the `STM32F401RBT6` (`U1`) and `PCM1808` (`U2`).
+
+### Routing Analog Audio First
+
+I started routing on the top signal layer (`F.Cu`) with the analog audio chain—from the microphone input (`J3`), through the `OPA1652` op-amp stage (`U3`) and its RC anti-aliasing filter (`C26`, `R3`, `C25`), directly into the `PCM1808`'s `VINL` input.
+
+* **Why?** Sensitive low-level audio signals and reference nodes (`VREF` and `2.5V_BIAS`) are vulnerable to crosstalk from fast digital clocks. By routing the analog section first on the quieter left/upper area of the board, I gave it the shortest, most direct path on `F.Cu` without needing vias, keeping it well away from the STM32's digital pins.
+* I also kept `VREF` and `2.5V_BIAS` as short, local `0.20 mm–0.30 mm` traces rather than wide pours, placing their decoupling capacitors right next to the IC pins with immediate ground vias to keep the voltage references stable and low-impedance.
+
+### Digital I²S Signals & Power Plane Zones
+
+Once the analog paths were locked in, I routed the digital I²S lines (`SCKI`, `BCK`, `LRCK`, `DOUT`) through their `47 Ω` series damping resistors (`R4`–`R7`) to the STM32, along with the SWD debug lines and `NRST` (making sure `NRST` hits its `100 nF` filter capacitor `C14` right at STM32 pin 7 before heading to the header `J2`).
+
+For power distribution on the third layer (`In2.Cu`), instead of snaking thin power lines across the board, I poured separate copper zones for `VBUS`, `3.3V_ANALOG`, and `3.3V_DIGITAL` (using a `0.30 mm` minimum width and `0.50 mm` thermal spoke width so KiCad could pour cleanly without thin copper slivers).
+
+* **Why?** Using separate power polygons on `In2.Cu` gives each rail a low-impedance copper sheet while physically isolating noisy digital switching (`3.3V_DIGITAL`) from the analog supply (`3.3V_ANALOG`). Where `3.3V_ANALOG` only needed to reach a single pin on the STM32, I used a direct `0.50 mm` trace rather than creating unnecessary zone clutter.
+
+### Ground Stitching & DRC Troubleshooting
+
+To give every signal a continuous, low-inductance return path, I kept the second layer (`In1.Cu`) as one unified `GND` plane rather than splitting it, and placed `0.6 mm / 0.3 mm` through-hole stitching vias spaced `3 mm` apart along the boundary between the digital and analog sections (plus local `GND` vias right beside every decoupling capacitor).
+
+Running the Design Rules Checker caught a few subtle configuration issues that were quick to diagnose and fix:
+
+1. **Unassigned 2nd Layer (`In1.Cu`) Net:** During an earlier copper pour, I forgot to assign `In1.Cu` to the `GND` net, which caused DRC to flag unconnected `GND` vias (`Via is not connected or connected on only one layer`). Assigning the zone properly to `GND` and refilling (`B`) tied all the return vias into the ground plane.
+2. **Board Edge & Silkscreen Violations:** DRC flagged `C26` Pad 1 at `0.34 mm` from `Edge.Cuts` (below the `0.50 mm` minimum), so I nudged `C26` slightly inward. It also flagged silkscreen reference text at `0.70 mm` height against the `0.80 mm` design rule minimum, which I resolved by bulk-editing reference designators to `0.80 mm` height with a `0.12 mm` stroke thickness.
+3. **Floating Copper Islands:** On `F.Cu`, the ground pour left behind small disconnected copper pockets (`Isolated copper fill` warnings). Since floating copper can act like an antenna and couple noise, and `In1.Cu` already provides a solid ground plane, I enabled **Remove islands: Always** on the `F.Cu` zone to clean them up.
+
+---
+
+![](https://fabricate.hackclub-assets.com/7277bef9d260ba0a2793edff916dc8c1943a532704aeeaba4e6954b2fb1807b1/image-png/Screenshot%202026-12-09%20162200.png)
+![](https://fabricate.hackclub-assets.com/0d762014edf2e18f3a5efe32fc1d0c0306b16416411de79aba07a2cd9505f3e5/image-png/Screenshot%202026-12-09%20162207.png)
+![](https://fabricate.hackclub-assets.com/a36399fe62589b8f33285926a2d8c6586693e17da0962618dce145114a1fd914/image-png/Screenshot%20%283876%29.png)
+![](https://fabricate.hackclub-assets.com/acf739631f50962999a07e94a17b2c1bee5a5aa4703dc11f52131e646a36b2eb/image-png/Screenshot%20%283877%29.png)
+![](https://fabricate.hackclub-assets.com/b6b7cd61cf612ed943e8d6544c53a24394afc419bea1098ab285389dc82a0152/image-png/Screenshot%20%283878%29.png)
+![](https://fabricate.hackclub-assets.com/843f28d759243f70b4f6839cd362379eb62c95d90422e8d306ea591b264f3af5/image-png/Screenshot%20%283879%29.png)
+![](https://fabricate.hackclub-assets.com/199938cab7af899c79e0896404c31d356d9d92041d28bf9ca2fc9b82141fd701/image-png/Screenshot%202026-12-09%20153428.png)
+![](https://fabricate.hackclub-assets.com/441306a0987f348a421c36bcc3a956318578ce1a68f0793bd192028ad5b8e474/image-png/Screenshot%20%283861%29.png)
+
+**Total time spent: 7h**
