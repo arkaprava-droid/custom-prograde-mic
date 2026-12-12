@@ -27,6 +27,9 @@ Grouped the microphone input, OPA1652, and PCM1808 towards the analog side of th
 
 For routing, I started with the analog audio path and kept those connections short. After that, I routed the I²S lines and the remaining digital signals. The board also uses copper zones for power distribution, a continuous ground plane on the second internal layer, and ground-stitching vias to seperate any noise or any cross talk between analog and digital audio parts.
 
+**3D Render:**
+![3D Render](Images/custom-microphone.png)
+
 ---
 ### **NOTE:**
 
