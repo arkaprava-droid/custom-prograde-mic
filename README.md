@@ -33,4 +33,6 @@ For routing, I started with the analog audio path and kept those connections sho
 ---
 ### **NOTE:**
 
-This is still a work in progress. The 24-bit / 48 kHz figures are design targets, not verified test results. I'll update this README as the PCB gets fabricated, assembled, and tested.
+- This is still a work in progress. The 24-bit / 48 kHz figures are design targets, not verified test results. I'll update this README as the PCB gets fabricated, assembled, and tested.
+- I added 1 extra 0805 Metric smd components (first time hand solder)
+- 100nF caps are sourced from another local website because digikey didn’t have it
