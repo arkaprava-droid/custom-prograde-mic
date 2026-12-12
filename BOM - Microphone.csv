@@ -1,0 +1,42 @@
+Reference,Qty,Value,DNP,Exclude from BOM,Exclude from Board,Footprint,Datasheet,MPN (digikey)
+"C1,C3,C5,C26",5,10µF,,,,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,,CC0805KRX5R7BB106
+"C2,C4,C29",4,1µF,,,,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,,CC0805KKX7R7BB105
+"C6,C7,C8,C9,C10,C12,C14,C17,C19,C21,C27",12,100nF,,,,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,,https://robu.in/product/gcm21br91h104ka37l-murata-electronics-50v-100nf-x8r-%c2%b110-0805-multilayer-ceramic-capacitors-mlcc-smd-smt-rohs-2/
+C13,2,4.7µF,,,,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,,C0805C475K4RACTU
+"C15,C16",2,12pF,,,,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,,CC0805KRNPO9BN120
+"C18,C20,C22",3,10µF,,,,Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B_HandSolder,,T491B106K016AT
+C25,2,10nF,,,,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,,C0805C103K4RECTU
+C28,1,47µF,,,,Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B_HandSolder,,TX3B476K016C1700
+C30,1,22µF,,,,Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B_HandSolder,,T494B226K016AT
+FB1,2,600ohm @100MHz,,,,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,,MI0805K601R-10
+J1,1,Conn_01x04_Pin,,,,Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,,B4B-PH-K-S
+J2,1,Conn_01x05_Pin,,,,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical_SMD_Pin1Left,,61000418221
+J3,1,Conn_01x02_Socket,,,,Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm,,skip
+"R1,R8,R9,R10,R14,R15,R16",8,10k ohm,,,,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,,RC0805FR-0710KL
+R3,2,100 ohm,,,,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,,ERA-6AEB101V
+"R4,R5,R6,R7",5,47 ohm,,,,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,,RC0805FR-0747RL
+R11,2,2.2k ohm,,,,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,,RC0805FR-072K2L
+"R12,R17",3,1k ohm,,,,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,,RC0805FR-071KL
+R13,2,100k ohm,,,,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,,ERA-6AEB104V
+"TP1,TP2",2,,,,,TestPoint:TestPoint_Pad_D1.0mm,,
+Y1,1,12Mhz,,,,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,,ABM8W-12.0000MHZ-6-B1U-T3
+"U4,U6",2,AP2112K-3.3,,,,Package_TO_SOT_SMD:SOT-23-5,https://www.diodes.com/assets/Datasheets/AP2112.pdf,AP2112K-3.3TRG1
+U1,1,STM32F401RBT6,,,,Package_QFP:LQFP-64_10x10mm_P0.5mm,https://www.st.com/resource/en/datasheet/stm32f401rb.pdf,STM32F401RBT6TR
+U5,1,USBLC6-2SC6,,,,Package_TO_SOT_SMD:SOT-23-6,https://www.st.com/resource/en/datasheet/usblc6-2.pdf,USBLC6-2SC6
+U3,1,OPA1652AIDGK,,,,Package_SO:MSOP-8_3x3mm_P0.65mm,https://www.ti.com/lit/gpn/opa1652,OPA1652AIDGK
+U2,1,PCM1808PWR,,,,Package_SO:TSSOP-14_4.4x5mm_P0.65mm,https://www.ti.com/lit/gpn/pcm1808,PCM1808PW
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+NOTE: I added 1 extra 0805 Metric smd components (first time hand solder),,,,,,,,
+Note: 100nF caps are sourced from another local website because digikey didn’t have it,,,,,,,,
+,,,,,,,,
+JLCPCB (PCB) fabrication,,,,,,,Digikey ,
+Merchandise Total : $8,,,,,,,Subtotal: $30.47,
+Shipping Estimated: $9.20 (Standard 5-7 business days),,,,,,,Shipping: $8.49,
+Subtotal: $11.20,,,,,,,Tariff: $5.32,
+Weight: 0.15kg,,,,,,,Total: $44.28,
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+PCB + DigiKey (Inc. Shipping) : $55.48,,,,,,,,
