@@ -3,7 +3,7 @@ title: "Prograde Microphone"
 github: "https://github.com/arkaprava-droid/custom-prograde-mic"
 description: "A custom USB microphone PCB built around an 16mm Large Diaphragm."
 created_at: "2026-12-03"
-total_time: "31h 18m"
+total_time: "31h 42m"
 ---
 
 # December 3, 2026: Planning board size according to encloure
@@ -253,3 +253,13 @@ Overall, it took quite a bit of time, but seeing the entire board routed was rea
 ![](https://fabricate.hackclub-assets.com/441306a0987f348a421c36bcc3a956318578ce1a68f0793bd192028ad5b8e474/image-png/Screenshot%20%283861%29.png)
 
 **Total time spent: 7h**
+
+# December 28, 2026: Resubmit
+
+I forgot to add the schematics and layout earlier, added them in my "Images" folder in my GitHub Repo. Also fixed the digikey 4pin connector to 5pin. Thanks to the reviwer. Udated the BOM. The project is finally good to go for review again! 😀
+
+![](https://fabricate.hackclub-assets.com/870a89a64c5a24f7e76f058a33726a586d4485a70d93a1de88feb5c03a2f1503/image-png/Screenshot%202026-12-28%20085700.png)
+![](https://fabricate.hackclub-assets.com/df6f1c6362de34cd8ffed2eb2c1e8fc9c40ae16003c74dbd41477c64e14bcf6f/image-png/Screenshot%202026-12-28%20085729.png)
+![](https://fabricate.hackclub-assets.com/0ee7189216666a1550ed8b98546e7e07f0a5367b1e91dcdf88a01982b53a83ae/image-png/Screenshot%202026-12-28%20085844.png)
+
+**Total time spent: 24m**
