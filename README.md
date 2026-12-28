@@ -30,9 +30,25 @@ For routing, I started with the analog audio path and kept those connections sho
 **3D Render:**
 ![3D Render](Images/custom-microphone.png)
 
+**Schematic:**
+![Schematic](Images/schematic.jpg)
+
+**Layer 1:**
+![F.Cu](Images/F.Cu.png)
+
+**Layer 2:**
+![In1.Cu](Images/In1.Cu.png)
+
+**Layer 3:**
+![In2.Cu](Images/In2.Cu.png)
+
+**Layer 4:**
+![B.Cu](Images/B.CU.png)
+
 ---
 ### **NOTE:**
 
 - This is still a work in progress. The 24-bit / 48 kHz figures are design targets, not verified test results. I'll update this README as the PCB gets fabricated, assembled, and tested.
+- Sorry for the confusion, no case is needed. I already have the enclosure to fit it in.
 - I added 1 extra 0805 Metric smd components (first time hand solder)
 - 100nF caps are sourced from another local website because digikey didn’t have it
